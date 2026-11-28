@@ -361,3 +361,13 @@ test('AC-MISSING fires when the AC section only holds "TBD" or a pointer to an a
   const real = checkStory({ description: 'As a Kestrel Bank customer, I want a payment alert, so that I spot payments I did not make.\nAcceptance criteria\n- See attached mock-up for the layout.\n- A card payment over my chosen amount sends a push notification within 1 minute.' });
   assert.ok(!rules(real).includes('AC-MISSING'));
 });
+
+// Rules 0.5.5 (28 Nov): look judgements and states of mind are untestable (SQC-58, SQC-62 misses).
+test('AC-UNTESTABLE fires on "looks right" and on a person "understanding" something', () => {
+  for (const line of ['Then the receipt should look right on mobile.', 'The courier understands the delivery note.', 'The new layout makes sense to shoppers.']) {
+    const result = checkStory({ description: `As a Lumen Home shopper, I want a printable receipt, so that I can claim expenses.\nAcceptance criteria\n- Clicking Print opens the receipt as a PDF.\n- ${line}` });
+    assert.ok(rules(result).includes('AC-UNTESTABLE'), line);
+  }
+  const ok = checkStory({ description: 'As a Lumen Home shopper, I want a printable receipt, so that I can claim expenses.\nAcceptance criteria\n- Clicking Print opens the receipt as a PDF with the order number, date and VAT amount.' });
+  assert.ok(!rules(ok).includes('AC-UNTESTABLE'));
+});

@@ -9,7 +9,10 @@
  */
 
 // Version of the rules. Logged with every check so eval runs can be compared.
-export const RULES_VERSION = '0.5.4';
+// FROZEN on 28 Nov 2026 at 0.5.5. No list or rule changes after this date until
+// the fresh held-out set (written after the freeze) has been run. Earlier
+// versions stay in git history: 0.5.0 = 393263a, then 0.5.1 to 0.5.5 one commit each.
+export const RULES_VERSION = '0.5.5';
 
 // VAGUE-WORD list (draft, to confirm). Matched as whole words / phrases.
 // Scope (decided 25 Nov, calls 1A and 2A): words in the "so that" clause are not
@@ -119,6 +122,16 @@ export const UNTESTABLE_PHRASES = [
   // Added 25 Nov (call 4A).
   // "etc." added after checking it raises no flag on any of the 28 dev stories.
   'looks good', 'look good', 'etc.', 'etc',
+  // Added 28 Nov (rules 0.5.5), from the SQC-58 and SQC-62 misses, written as
+  // families rather than the exact story wording:
+  // - a look judgement with no stated check ("the route should look right")
+  'look right', 'looks right', 'look correct', 'looks correct', 'look fine',
+  'looks fine', 'look ok', 'looks ok', 'look okay', 'looks okay', 'look nice',
+  'looks nice', 'look great', 'looks great',
+  // - a state of mind of a person, which no tester can observe
+  //   ("The courier understands the instructions")
+  'understands', 'understood', 'makes sense', 'make sense', 'is clear to',
+  'are clear to', 'is satisfied', 'are satisfied', 'is happy', 'are happy',
 ];
 
 // Fixed priority order for ranking (draft, decided 22 Nov; review after the dev run).
