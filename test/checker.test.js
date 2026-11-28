@@ -278,13 +278,15 @@ test('"enrolled", "enroll" and "completed" no longer trigger EDGE-STATE', () => 
   }
 });
 
-test('"properly" and "correctly" are vague words as well as untestable phrases', () => {
+test('"properly" on an untestable AC line raises AC-UNTESTABLE only (one label per phrase, 0.5.1)', () => {
   const result = checkStory({
-    description: 'As a Lumen Home shopper, I want to edit my address, so that parcels arrive.\nAcceptance criteria:\n- Saving shows "Address saved".\n- Invalid postcodes are handled properly.',
+    description: 'As a Lumen Home shopper, I want to save a delivery address, so that parcels arrive.\nAcceptance criteria:\n- Saving shows "Address saved".\n- Invalid postcodes are handled properly.',
   });
-  assert.ok(rules(result).includes('AC-UNTESTABLE'));
-  const vague = result.flags.find((f) => f.rule === 'VAGUE-WORD');
-  assert.equal(vague.matched, 'properly');
+  assert.deepEqual(rules(result), ['AC-UNTESTABLE']);
+  const inWant = checkStory({
+    description: 'As a Lumen Home shopper, I want my address saved properly, so that parcels arrive.\nAcceptance criteria:\n- Saving shows "Address saved".',
+  });
+  assert.deepEqual(rules(inWant), ['VAGUE-WORD']);
 });
 
 // Rules 0.4.1 (26 Nov): exclusion form of the group sub-check (SQC-54 miss).

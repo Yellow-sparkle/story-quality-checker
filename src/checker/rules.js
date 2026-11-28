@@ -40,6 +40,13 @@ const stateRes = STATE_WORDS.map((w) => ({ word: w, re: wordRe(w) }));
 const accessRes = ACCESS_WORDS.map((w) => ({ word: w, re: wordRe(w) }));
 const untestableRes = UNTESTABLE_PHRASES.map((w) => ({ word: w, re: wordRe(w) }));
 
+// Vague words that are also part of an untestable phrase ("properly" in
+// "handled properly"). One phrase gets one rule (Kate, 28 Nov, file 14): on an
+// AC line that already raises AC-UNTESTABLE, these words do not also raise
+// VAGUE-WORD. In the "I want" clause they stay VAGUE-WORD. Rules 0.5.1.
+const UNTESTABLE_WORDS = new Set(UNTESTABLE_PHRASES.flatMap((p) => p.toLowerCase().split(/\s+/)));
+const OVERLAP_WORDS = new Set(VAGUE_WORDS.filter((w) => UNTESTABLE_WORDS.has(w.toLowerCase())));
+
 /**
  * True when the clause has a number with a unit ("2 seconds", "95%", "3,500 EUR").
  * Then a vague word in the same clause has a measure and stays silent (SQC-32).
@@ -146,9 +153,10 @@ export function checkVagueWords(parsed) {
   const flags = [];
   const seen = new Set();
 
-  const consider = (clauseText, quote, location) => {
+  const consider = (clauseText, quote, location, untestableLine = false) => {
     for (const m of allMatches(vagueRes, clauseText)) {
       if (seen.has(m.word)) continue;
+      if (untestableLine && OVERLAP_WORDS.has(m.word.toLowerCase())) continue;
       if (hasNumberAndUnit(clauseText)) continue;
       seen.add(m.word);
       flags.push({
@@ -165,7 +173,8 @@ export function checkVagueWords(parsed) {
     consider(parsed.story.iWant, parsed.story.iWant, '"I want" clause');
   }
   for (const ac of parsed.acLines) {
-    for (const clause of clausesOf(ac.text)) consider(clause, ac.text, `AC line ${ac.n}`);
+    const untestableLine = firstMatch(untestableRes, ac.text) !== null;
+    for (const clause of clausesOf(ac.text)) consider(clause, ac.text, `AC line ${ac.n}`, untestableLine);
   }
   return flags;
 }

@@ -9,7 +9,7 @@
  */
 
 // Version of the rules. Logged with every check so eval runs can be compared.
-export const RULES_VERSION = '0.5.0';
+export const RULES_VERSION = '0.5.1';
 
 // VAGUE-WORD list (draft, to confirm). Matched as whole words / phrases.
 // Scope (decided 25 Nov, calls 1A and 2A): words in the "so that" clause are not
@@ -23,6 +23,9 @@ export const VAGUE_WORDS = [
   'appropriately', 'robust', 'modern', 'as needed',
   // Added 26 Nov (Kate's decision, rules 0.4.0). 'appropriately' was already listed.
   'properly', 'correctly',
+  // 0.5.1 (28 Nov, file 14 "one label per phrase"): on an AC line that already
+  // raises AC-UNTESTABLE, 'properly', 'correctly' and 'appropriately' are left to
+  // AC-UNTESTABLE. They still raise VAGUE-WORD in the "I want" clause.
 ];
 
 // EDGE-STATE trigger words (draft, to confirm). Read in the "I want" clause only.
