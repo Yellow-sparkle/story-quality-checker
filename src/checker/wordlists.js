@@ -9,7 +9,7 @@
  */
 
 // Version of the rules. Logged with every check so eval runs can be compared.
-export const RULES_VERSION = '0.5.2';
+export const RULES_VERSION = '0.5.3';
 
 // VAGUE-WORD list (draft, to confirm). Matched as whole words / phrases.
 // Scope (decided 25 Nov, calls 1A and 2A): words in the "so that" clause are not
@@ -59,8 +59,16 @@ export const ACCESS_WORDS = [
 // Words in the AC that show in-flight records or undo are covered, whatever the state.
 export const STATE_COVERAGE_GENERIC = [
   'undo', 'revert', 'reverse', 'reversed', 'pending', 'in progress',
-  'in-flight', 'in flight', 'already', 'existing',
+  'in-flight', 'in flight', 'existing',
+  // 'already' moved to ALREADY_IN_FLIGHT in rules 0.5.3 (28 Nov): on its own it
+  // also matches past events ("emails I already received", SQC-71), which say
+  // nothing about records caught in the state change.
 ];
+
+// "already" counts as in-flight coverage only when it describes the state of a
+// record: "already marked done", "already has an estimate", "already in progress",
+// "already booked". Rules 0.5.3.
+export const ALREADY_IN_FLIGHT = /(?<![\w-])already\s+(?:is|are|was|were|has|have|had|been|being|in|on|at|marked|booked|reserved|scheduled|placed|pending|processing|dispatched|shipped|paid|charged|started|running|waiting|queued|submitted|approved|due)(?![\w-])/i;
 
 // Reverse steps per state word. If the AC name the reverse step, it is covered.
 // A word never covers itself: "Cancelled cards are handled properly" does not

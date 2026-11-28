@@ -338,3 +338,15 @@ test('EDGE-STATE fires on "freeze" unless the AC say how to unfreeze', () => {
   });
   assert.ok(!rules(covered).includes('EDGE-STATE'));
 });
+
+// Rules 0.5.3 (28 Nov): "already" about a past event does not cover in-flight records (SQC-71 miss).
+test('"already received" does not silence EDGE-STATE, but "already marked" does', () => {
+  const pastEvent = checkStory({
+    description: 'As a Lumen Home shopper, I want to hide an order from my history, so that a present stays a surprise.\nAcceptance criteria:\n- A hidden order no longer appears in my order history.\n- Emails I already received are not changed.',
+  });
+  assert.ok(rules(pastEvent).includes('EDGE-STATE'));
+  const inFlight = checkStory({
+    description: 'As a Lumen Home shopper, I want to hide an order from my history, so that a present stays a surprise.\nAcceptance criteria:\n- A hidden order no longer appears in my order history.\n- An order that is already dispatched can be hidden too, and tracking emails still arrive.',
+  });
+  assert.ok(!rules(inFlight).includes('EDGE-STATE'));
+});

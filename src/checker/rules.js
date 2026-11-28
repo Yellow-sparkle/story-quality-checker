@@ -18,6 +18,7 @@ import {
   STATE_COVERAGE_GENERIC,
   STATE_REVERSE_WORDS,
   UNTESTABLE_PHRASES,
+  ALREADY_IN_FLIGHT,
 } from './wordlists.js';
 
 /** Escape a string for use inside a regular expression. */
@@ -197,7 +198,7 @@ export function checkEdgeState(parsed) {
   if (hits.length === 0) return [];
 
   const acText = parsed.acLines.map((a) => a.text).join('\n');
-  const genericCovered = mentionsAny(STATE_COVERAGE_GENERIC, acText);
+  const genericCovered = mentionsAny(STATE_COVERAGE_GENERIC, acText) || ALREADY_IN_FLIGHT.test(acText);
   if (genericCovered) return [];
 
   // The question is asked once per story, for the first state word whose reverse
