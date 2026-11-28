@@ -27,6 +27,20 @@ const GWT_LINE = /^\s*(?:[-*\u2022]\s*|\d+[.)]\s*)?(given|when|then|and|but)\b/i
 // Placeholder text that means "no AC", e.g. "(none)", "TBD", "n/a".
 const EMPTY_AC = /^\s*[([]?\s*(none|n\/a|na|tbd|tbc|todo|-|\u2014)\s*[)\]]?\s*\.?\s*$/i;
 
+// Rules 0.5.4 (28 Nov): lines that stand in for AC without stating any, so a
+// section holding only these counts as no AC (SQC-60 "TBD, to be agreed with the
+// fraud team", SQC-65 "See attached mock-up"). They are kept apart so AC-MISSING
+// can say what it found.
+//   - a placeholder that starts the line: "TBD ...", "To be agreed ...", "TODO: ..."
+//   - a line that only points somewhere else: "See attached mock-up (x.png)."
+const PLACEHOLDER_AC = /^\s*[([]?\s*(?:tbd|tbc|todo|to\s+be\s+(?:agreed|defined|decided|confirmed|added|written|discussed)|to\s+follow|coming\s+soon)\b/i;
+const POINTER_AC = /^\s*(?:please\s+)?(?:see|refer\s+to|check|as\s+per|per)\s+(?:the\s+)?(?:attached|attachments?|mock-?ups?|designs?|figma|wireframes?|screenshots?|prototype|confluence(?:\s+page)?|spec(?:ification)?)\b(?:[^.]|\.(?=\S))*\.?\s*$/i;
+
+/** True when an AC line is a placeholder or a pointer, not a criterion. */
+function isStandIn(text) {
+  return PLACEHOLDER_AC.test(text) || POINTER_AC.test(stripMarker(text));
+}
+
 // "As a ..., I want ... so that ..." (the Connextra template).
 const AS_A = /\bas\s+an?\s+/i;
 const I_WANT = /\bI\s+(?:want|would\s+like|need|wish|'d\s+like)\b(?:\s+to\b)?/i;
@@ -101,8 +115,10 @@ export function parseStory({ summary = '', description = '', acceptanceCriteria 
   const storyLines = [];
 
   // 1. AC from a dedicated field: every line counts (the field is preferred, PRD edge cases).
+  const standIns = [];
   for (const line of toLines(acceptanceCriteria)) {
     if (EMPTY_AC.test(line) || AC_HEADING.test(line)) continue;
+    if (isStandIn(line)) { standIns.push(stripMarker(line)); continue; }
     acLines.push({ text: stripMarker(line), raw: line, source: 'field' });
   }
 
@@ -119,7 +135,8 @@ export function parseStory({ summary = '', description = '', acceptanceCriteria 
     if (inline) {
       inAc = true;
       sawHeading = true;
-      if (!EMPTY_AC.test(inline[2])) acLines.push({ text: stripMarker(inline[2]), raw: line, source: 'description' });
+      if (isStandIn(inline[2])) standIns.push(stripMarker(inline[2]));
+      else if (!EMPTY_AC.test(inline[2])) acLines.push({ text: stripMarker(inline[2]), raw: line, source: 'description' });
       continue;
     }
     if (OTHER_HEADING.test(line)) {
@@ -127,7 +144,8 @@ export function parseStory({ summary = '', description = '', acceptanceCriteria 
       continue;
     }
     if (inAc) {
-      if (!EMPTY_AC.test(line)) acLines.push({ text: stripMarker(line), raw: line, source: 'description' });
+      if (isStandIn(line)) standIns.push(stripMarker(line));
+      else if (!EMPTY_AC.test(line)) acLines.push({ text: stripMarker(line), raw: line, source: 'description' });
     } else {
       storyLines.push(line);
     }
@@ -160,6 +178,7 @@ export function parseStory({ summary = '', description = '', acceptanceCriteria 
     story, // null when there is no "As a / I want" sentence
     format: story ? 'connextra' : 'none',
     acLines,
+    acStandIns: standIns, // placeholder or pointer lines found where AC were expected
     acSource: acLines.length === 0 ? 'none' : [...new Set(acLines.map((a) => a.source))].join('+'),
   };
 }

@@ -98,6 +98,17 @@ function clausesOf(line) {
 // ---------------------------------------------------------------------------
 export function checkAcMissing(parsed) {
   if (parsed.acLines.length > 0) return [];
+  const standIns = parsed.acStandIns || [];
+  if (standIns.length > 0) {
+    // Rules 0.5.4: the AC section holds only a placeholder or a pointer.
+    return [{
+      rule: 'AC-MISSING',
+      quote: standIns[0],
+      location: 'AC line 1',
+      matched: standIns[0],
+      detail: `The acceptance criteria section only says "${standIns[0]}". That is a placeholder or a pointer, not a criterion anyone can test.`,
+    }];
+  }
   const quote = parsed.story ? parsed.story.sentence : (parsed.storyLines[0] || parsed.summary || '');
   return [{
     rule: 'AC-MISSING',

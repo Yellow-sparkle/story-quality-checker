@@ -350,3 +350,14 @@ test('"already received" does not silence EDGE-STATE, but "already marked" does'
   });
   assert.ok(!rules(inFlight).includes('EDGE-STATE'));
 });
+
+// Rules 0.5.4 (28 Nov): placeholder or pointer-only AC count as missing (SQC-60, SQC-65 misses).
+test('AC-MISSING fires when the AC section only holds "TBD" or a pointer to an attachment', () => {
+  for (const ac of ['TBD, to be agreed with the fraud team.', 'See attached mock-up (gift-v2.png).', 'To be defined after refinement']) {
+    const result = checkStory({ description: `As a Kestrel Bank customer, I want a payment alert, so that I spot payments I did not make.\nAcceptance criteria\n${ac}` });
+    assert.deepEqual(rules(result), ['AC-MISSING'], ac);
+    assert.equal(result.flags[0].quote, ac);
+  }
+  const real = checkStory({ description: 'As a Kestrel Bank customer, I want a payment alert, so that I spot payments I did not make.\nAcceptance criteria\n- See attached mock-up for the layout.\n- A card payment over my chosen amount sends a push notification within 1 minute.' });
+  assert.ok(!rules(real).includes('AC-MISSING'));
+});
