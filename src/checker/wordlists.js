@@ -9,7 +9,7 @@
  */
 
 // Version of the rules. Logged with every check so eval runs can be compared.
-export const RULES_VERSION = '0.5.1';
+export const RULES_VERSION = '0.5.2';
 
 // VAGUE-WORD list (draft, to confirm). Matched as whole words / phrases.
 // Scope (decided 25 Nov, calls 1A and 2A): words in the "so that" clause are not
@@ -38,7 +38,9 @@ export const STATE_WORDS = [
   // Removed 26 Nov (Kate's decision, rules 0.4.0): 'enrolled' ("enrolled campers",
   // SQC-20) names a group; 'enrol'/'enroll' (SQC-23) and 'completed' ("as long as
   // the draw has not been completed", SQC-24) are not state changes the story makes.
-  // 'freeze' is not on the draft list yet. Left out on purpose: Kate owns the list.
+  // Added 28 Nov (rules 0.5.2, Kate chose to tune for quality): 'freeze' and
+  // 'frozen'. SQC-68 ("freeze one of my savings pots") was missed.
+  'freeze', 'frozen',
 ];
 
 // EDGE-ACCESS trigger words (decided 22 Nov). Whole words, "I want" clause only.
@@ -87,6 +89,8 @@ export const STATE_REVERSE_WORDS = {
   draft: ['discard', 'discarded', 'submit', 'submitted'],
   active: ['deactivate', 'deactivated', 'inactive'],
   inactive: ['activate', 'activated', 'reactivate', 'reactivated'],
+  freeze: ['unfreeze', 'unfrozen', 'unlock', 'unlocked', 'thaw'],
+  frozen: ['unfreeze', 'unfrozen', 'unlock', 'unlocked', 'thaw'],
   // status, state and pending rely on the generic list only.
 };
 

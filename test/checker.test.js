@@ -326,3 +326,15 @@ test('a state word right after "by" (filter by status) does not fire EDGE-STATE'
   });
   assert.ok(rules(change).includes('EDGE-STATE'));
 });
+
+// Rules 0.5.2 (28 Nov): 'freeze' is a state word (SQC-68 miss).
+test('EDGE-STATE fires on "freeze" unless the AC say how to unfreeze', () => {
+  const missing = checkStory({
+    description: 'As a Kestrel Bank customer, I want to freeze my savings pot, so that I keep the money for my holiday.\nAcceptance criteria:\n- A frozen pot shows a lock icon.',
+  });
+  assert.ok(rules(missing).includes('EDGE-STATE'));
+  const covered = checkStory({
+    description: 'As a Kestrel Bank customer, I want to freeze my savings pot, so that I keep the money for my holiday.\nAcceptance criteria:\n- A frozen pot shows a lock icon.\n- I can unfreeze the pot at any time from its settings.',
+  });
+  assert.ok(!rules(covered).includes('EDGE-STATE'));
+});
