@@ -71,4 +71,4 @@ node scripts/run-golden-set.js "path/to/golden-set.csv" --split dev --runs 3 --o
 - Rules are based on the Quality User Story (QUS) framework: Lucassen, G., Dalpiaz, F., van der Werf, J. M. E. M., and Brinkkemper, S. (2016). Improving agile requirements: the Quality User Story framework and tool. *Requirements Engineering*, 21(3), 383-403.
 - INVEST: Wake, B. (2003). INVEST in Good Stories, and SMART Tasks.
 - Part of the evaluation set uses story sentences from Dalpiaz, F. (2018). *Requirements data sets (user stories)*. Mendeley Data, v1, doi:10.17632/7zbk8zsd8y.1, licensed CC BY 4.0. Acceptance criteria for those stories were added by us and are used for tuning only.
-- All other test stories are about made-up products (Lumen Home, PaceMate, Kestrel Bank).
+- All other test stories are about made-up products (Tobbergate Home, Strydeloft, Varrowmere Bank).
