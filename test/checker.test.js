@@ -1,6 +1,6 @@
 /**
  * Unit tests for the layer 1 checks. All stories here are about made-up
- * products (Lumen Home webshop, PaceMate fitness app, Kestrel Bank).
+ * products (Tobbergate Home webshop, Strydeloft fitness app, Varrowmere Bank).
  * Run with: npm test
  */
 import { test } from 'node:test';
@@ -14,7 +14,7 @@ const rules = (result) => [...result.flags, ...result.moreFlags].map((f) => f.ru
 const GOOD = {
   summary: 'LUM-12 Save a delivery address',
   description: [
-    'As a returning Lumen Home shopper, I want to save a delivery address to my account, so that I do not retype it at checkout.',
+    'As a returning Tobbergate Home shopper, I want to save a delivery address to my account, so that I do not retype it at checkout.',
     '',
     'Acceptance criteria',
     'Given I am signed in, When I save an address with all required fields, Then it appears in My addresses.',
@@ -31,14 +31,14 @@ test('a well-written story gets no flags', () => {
 });
 
 test('AC-MISSING and GOAL-MISSING fire on a one-liner, and clause rules are skipped', () => {
-  const result = checkStory({ summary: 'KES-3 Card refunds', description: 'Hook up the card processor for refunds, see chat with Priya.' });
+  const result = checkStory({ summary: 'KES-3 Card refunds', description: 'Hook up the card processor for refunds, see chat with the payments team.' });
   assert.deepEqual(rules(result), ['AC-MISSING', 'GOAL-MISSING']);
   assert.equal(result.format, 'none');
   assert.ok(result.notices.some((n) => n.includes('skipped')));
 });
 
 test('AC-MISSING is identical across repeated runs (repeat-run gate)', () => {
-  const input = { description: 'As a PaceMate runner, I want to export my runs as GPX, so that I can load them into other apps.' };
+  const input = { description: 'As a Strydeloft runner, I want to export my runs as GPX, so that I can load them into other apps.' };
   const first = JSON.stringify(checkStory(input));
   for (let i = 0; i < 5; i += 1) assert.equal(JSON.stringify(checkStory(input)), first);
   assert.deepEqual(rules(checkStory(input)), ['AC-MISSING']);
@@ -46,14 +46,14 @@ test('AC-MISSING is identical across repeated runs (repeat-run gate)', () => {
 
 test('"So that" with a capital letter counts as a goal', () => {
   const result = checkStory({
-    description: 'As a Kestrel Bank customer I want to rename my savings pots So that I can tell them apart.\nAcceptance criteria:\n- A new name of 1 to 30 characters is shown on the pot within 1 second.',
+    description: 'As a Varrowmere Bank customer I want to rename my savings pots So that I can tell them apart.\nAcceptance criteria:\n- A new name of 1 to 30 characters is shown on the pot within 1 second.',
   });
   assert.ok(!rules(result).includes('GOAL-MISSING'));
 });
 
 test('VAGUE-WORD fires on the "I want" clause and quotes it', () => {
   const result = checkStory({
-    description: 'As a PaceMate user, I want a fast way to log a workout, so that I keep my streak.\nAcceptance criteria:\n1. Tapping + opens the log form.\n2. Saving shows the workout at the top of my history.',
+    description: 'As a Strydeloft user, I want a fast way to log a workout, so that I keep my streak.\nAcceptance criteria:\n1. Tapping + opens the log form.\n2. Saving shows the workout at the top of my history.',
   });
   const vague = result.flags.find((f) => f.rule === 'VAGUE-WORD');
   assert.ok(vague);
@@ -63,21 +63,21 @@ test('VAGUE-WORD fires on the "I want" clause and quotes it', () => {
 
 test('VAGUE-WORD stays silent when the same clause has a number and unit', () => {
   const result = checkStory({
-    description: 'As a Lumen Home shopper, I want search to be fast, under 2 seconds, so that I find lamps.\nAcceptance criteria:\n- Results appear within 2 seconds for 95% of searches.',
+    description: 'As a Tobbergate Home shopper, I want search to be fast, under 2 seconds, so that I find lamps.\nAcceptance criteria:\n- Results appear within 2 seconds for 95% of searches.',
   });
   assert.ok(!rules(result).includes('VAGUE-WORD'));
 });
 
 test('VAGUE-WORD ignores the "so that" clause', () => {
   const result = checkStory({
-    description: 'As a Lumen Home shopper, I want to reorder a past order, so that shopping is easy.\nAcceptance criteria:\n- Reorder adds every item from the order to my basket at today\'s price.',
+    description: 'As a Tobbergate Home shopper, I want to reorder a past order, so that shopping is easy.\nAcceptance criteria:\n- Reorder adds every item from the order to my basket at today\'s price.',
   });
   assert.ok(!rules(result).includes('VAGUE-WORD'));
 });
 
 test('AC-UNTESTABLE quotes the exact AC line', () => {
   const result = checkStory({
-    description: 'As a Kestrel Bank customer, I want to freeze my card, so that nobody can use it while it is lost.\nAcceptance criteria:\n- Freeze shows "Card frozen" and card payments are declined.\n- Unfreeze works as expected.',
+    description: 'As a Varrowmere Bank customer, I want to freeze my card, so that nobody can use it while it is lost.\nAcceptance criteria:\n- Freeze shows "Card frozen" and card payments are declined.\n- Unfreeze works as expected.',
   });
   const flag = result.flags.find((f) => f.rule === 'AC-UNTESTABLE');
   assert.ok(flag);
@@ -92,33 +92,33 @@ test('EDGE-ACCESS reads the "I want" clause only, never the role', () => {
   assert.ok(!rules(adminRole).includes('EDGE-ACCESS'));
 
   const deleteWord = checkStory({
-    description: 'As a PaceMate coach, I want to delete a training plan, so that athletes stop seeing it.\nAcceptance criteria:\n- Delete asks "Delete this plan?" and removes it from every athlete within 1 minute.',
+    description: 'As a Strydeloft coach, I want to delete a training plan, so that athletes stop seeing it.\nAcceptance criteria:\n- Delete asks "Delete this plan?" and removes it from every athlete within 1 minute.',
   });
   assert.ok(rules(deleteWord).includes('EDGE-ACCESS'));
 });
 
 test('whole-word match: "deletions" is not "delete"', () => {
   const result = checkStory({
-    description: 'As a Lumen Home manager, I want a weekly report of deletions, so that I see churn.\nAcceptance criteria:\n- The report lists every removed product with its date.',
+    description: 'As a Tobbergate Home manager, I want a weekly report of deletions, so that I see churn.\nAcceptance criteria:\n- The report lists every removed product with its date.',
   });
   assert.ok(!rules(result).includes('EDGE-ACCESS'));
 });
 
 test('EDGE-STATE fires when the AC miss the reverse step, and not when they cover it', () => {
   const missing = checkStory({
-    description: 'As a PaceMate member, I want to cancel my subscription, so that I stop paying.\nAcceptance criteria:\n- Cancel shows the last billing date.',
+    description: 'As a Strydeloft member, I want to cancel my subscription, so that I stop paying.\nAcceptance criteria:\n- Cancel shows the last billing date.',
   });
   assert.ok(rules(missing).includes('EDGE-STATE'));
 
   const covered = checkStory({
-    description: 'As a PaceMate member, I want to cancel my subscription, so that I stop paying.\nAcceptance criteria:\n- Cancel shows the last billing date.\n- I can reactivate within 30 days and keep my history.',
+    description: 'As a Strydeloft member, I want to cancel my subscription, so that I stop paying.\nAcceptance criteria:\n- Cancel shows the last billing date.\n- I can reactivate within 30 days and keep my history.',
   });
   assert.ok(!rules(covered).includes('EDGE-STATE'));
 });
 
 test('flags are capped at 5 and ranked in the fixed priority order', () => {
   const result = checkStory({
-    description: 'As a Kestrel Bank customer, I want to quickly freeze or cancel my card in a simple way, and edit my limits.\nAcceptance criteria:\n- Freezing works as expected.\n- Cancelled cards are handled properly.\n- The screen is intuitive.',
+    description: 'As a Varrowmere Bank customer, I want to quickly freeze or cancel my card in a simple way, and edit my limits.\nAcceptance criteria:\n- Freezing works as expected.\n- Cancelled cards are handled properly.\n- The screen is intuitive.',
   });
   assert.equal(result.flags.length, 5);
   assert.ok(result.moreFlags.length > 0);
@@ -129,7 +129,7 @@ test('flags are capped at 5 and ranked in the fixed priority order', () => {
 
 test('every quote is real text from the story', () => {
   const input = {
-    description: 'As a Lumen Home shopper, I want a nice and flexible wishlist.\nAcceptance criteria:\n- The wishlist works correctly.',
+    description: 'As a Tobbergate Home shopper, I want a nice and flexible wishlist.\nAcceptance criteria:\n- The wishlist works correctly.',
   };
   const result = checkStory(input);
   for (const f of [...result.flags, ...result.moreFlags]) {
@@ -139,17 +139,17 @@ test('every quote is real text from the story', () => {
 });
 
 test('AC in a dedicated field are read, and "(none)" means no AC', () => {
-  const withField = parseStory({ description: 'As a PaceMate user, I want to pause a run, so that breaks do not count.', acceptanceCriteria: '1. Pause stops the timer.\n2. Resume continues from the same time.' });
+  const withField = parseStory({ description: 'As a Strydeloft user, I want to pause a run, so that breaks do not count.', acceptanceCriteria: '1. Pause stops the timer.\n2. Resume continues from the same time.' });
   assert.equal(withField.acLines.length, 2);
   assert.equal(withField.acSource, 'field');
 
-  const none = parseStory({ description: 'As a PaceMate user, I want to pause a run, so that breaks do not count.', acceptanceCriteria: '(none)' });
+  const none = parseStory({ description: 'As a Strydeloft user, I want to pause a run, so that breaks do not count.', acceptanceCriteria: '(none)' });
   assert.equal(none.acLines.length, 0);
 });
 
 test('Given/When/Then lines without a heading still count as AC', () => {
   const parsed = parseStory({
-    description: 'As a Lumen Home shopper, I want to track my parcel, so that I can plan to be home.\nGiven my order has shipped, When I open it, Then I see the carrier and tracking number.',
+    description: 'As a Tobbergate Home shopper, I want to track my parcel, so that I can plan to be home.\nGiven my order has shipped, When I open it, Then I see the carrier and tracking number.',
   });
   assert.equal(parsed.acLines.length, 1);
 });
@@ -159,7 +159,7 @@ test('ADF description is flattened to lines with list markers', () => {
     type: 'doc',
     version: 1,
     content: [
-      { type: 'paragraph', content: [{ type: 'text', text: 'As a Kestrel Bank customer, I want to download a statement, so that I can file taxes.' }] },
+      { type: 'paragraph', content: [{ type: 'text', text: 'As a Varrowmere Bank customer, I want to download a statement, so that I can file taxes.' }] },
       { type: 'heading', attrs: { level: 3 }, content: [{ type: 'text', text: 'Acceptance criteria' }] },
       {
         type: 'bulletList',
@@ -171,7 +171,7 @@ test('ADF description is flattened to lines with list markers', () => {
     ],
   };
   const text = adfToText(adf);
-  assert.equal(text, 'As a Kestrel Bank customer, I want to download a statement, so that I can file taxes.\nAcceptance criteria\n- The PDF lists every transaction of the month.\n- Download works as expected.');
+  assert.equal(text, 'As a Varrowmere Bank customer, I want to download a statement, so that I can file taxes.\nAcceptance criteria\n- The PDF lists every transaction of the month.\n- Download works as expected.');
   const result = checkStory({ description: text });
   assert.deepEqual(rules(result), ['AC-UNTESTABLE']);
 });
@@ -191,32 +191,32 @@ test('summary line uses the right count and grammar', async () => {
 
 test('EDGE-ACCESS is silent when an AC line names the role, a restriction and the verb', () => {
   const covered = checkStory({
-    description: 'As a PaceMate coach, I want to delete a training plan, so that athletes stop seeing it.\nAcceptance criteria:\n- Only the coach who created the plan sees Delete. Athletes never see it.\n- Delete removes the plan from every athlete within 1 minute.',
+    description: 'As a Strydeloft coach, I want to delete a training plan, so that athletes stop seeing it.\nAcceptance criteria:\n- Only the coach who created the plan sees Delete. Athletes never see it.\n- Delete removes the plan from every athlete within 1 minute.',
   });
   assert.ok(!rules(covered).includes('EDGE-ACCESS'));
 
   // "cannot" about timing, with no role in the line, does not answer who can't.
   const timing = checkStory({
-    description: 'As a PaceMate coach, I want to delete a training plan, so that athletes stop seeing it.\nAcceptance criteria:\n- A plan that is in use this week cannot be deleted until Sunday.',
+    description: 'As a Strydeloft coach, I want to delete a training plan, so that athletes stop seeing it.\nAcceptance criteria:\n- A plan that is in use this week cannot be deleted until Sunday.',
   });
   assert.ok(rules(timing).includes('EDGE-ACCESS'));
 
   // Role and restriction without the access verb do not count either.
   const noVerb = checkStory({
-    description: 'As a Kestrel Bank manager, I want to approve card limit increases, so that large limits get checked.\nAcceptance criteria:\n- Only managers see the Limits queue.',
+    description: 'As a Varrowmere Bank manager, I want to approve card limit increases, so that large limits get checked.\nAcceptance criteria:\n- Only managers see the Limits queue.',
   });
   assert.ok(rules(noVerb).includes('EDGE-ACCESS'));
 });
 
 test('"looks good" and "etc." are untestable AC phrases', () => {
   const result = checkStory({
-    description: 'As a Lumen Home shopper, I want to print my receipt, so that I can return items.\nAcceptance criteria:\n- The receipt looks good on paper.\n- It shows items, prices, VAT etc.',
+    description: 'As a Tobbergate Home shopper, I want to print my receipt, so that I can return items.\nAcceptance criteria:\n- The receipt looks good on paper.\n- It shows items, prices, VAT etc.',
   });
   assert.equal(result.flags.filter((f) => f.rule === 'AC-UNTESTABLE').length, 2);
 });
 
 test('VAGUE-WORD suggestion offers to confirm and dismiss when the AC define the word', () => {
-  const result = checkStory({ description: 'As a PaceMate user, I want a fast way to log a workout, so that I keep my streak.\nAcceptance criteria:\n- Logging takes at most 2 taps.' });
+  const result = checkStory({ description: 'As a Strydeloft user, I want a fast way to log a workout, so that I keep my streak.\nAcceptance criteria:\n- Logging takes at most 2 taps.' });
   const v = result.flags.find((f) => f.rule === 'VAGUE-WORD');
   assert.match(v.suggestion, /confirm that and dismiss this flag/);
 });
@@ -224,7 +224,7 @@ test('VAGUE-WORD suggestion offers to confirm and dismiss when the AC define the
 // EDGE-STATE group sub-check (decided 25 Nov, file 11).
 test('EDGE-STATE asks which states fall under neither filter for a "Not ..." option', () => {
   const input = {
-    description: 'As a returning Lumen Home shopper, I want to filter my orders by delivery state, so that I can find an order that has not arrived.\nAcceptance criteria:\n1. Given I have orders in more than one delivery state, When I choose \'Not delivered\' in the filter, Then only orders in Processing, Shipped or Out for delivery are listed, newest first.\n2. Given I choose \'Delivered\', Then only delivered orders are listed.',
+    description: 'As a returning Tobbergate Home shopper, I want to filter my orders by delivery state, so that I can find an order that has not arrived.\nAcceptance criteria:\n1. Given I have orders in more than one delivery state, When I choose \'Not delivered\' in the filter, Then only orders in Processing, Shipped or Out for delivery are listed, newest first.\n2. Given I choose \'Delivered\', Then only delivered orders are listed.',
   };
   const result = checkStory(input);
   const state = result.flags.filter((f) => f.rule === 'EDGE-STATE');
@@ -240,12 +240,12 @@ test('EDGE-STATE asks which states fall under neither filter for a "Not ..." opt
 
 test('EDGE-STATE group sub-check fires on "Other" and "All except" without a state word in "I want"', () => {
   const other = checkStory({
-    description: 'As a Kestrel Bank customer, I want to sort my payments into groups, so that I see where money goes.\nAcceptance criteria:\n- When I pick "Other", Then only Refunded, Disputed and Held payments are shown.',
+    description: 'As a Varrowmere Bank customer, I want to sort my payments into groups, so that I see where money goes.\nAcceptance criteria:\n- When I pick "Other", Then only Refunded, Disputed and Held payments are shown.',
   });
   assert.deepEqual(rules(other), ['EDGE-STATE']);
 
   const except = checkStory({
-    description: 'As a PaceMate coach, I want to see my athletes in one list, so that I plan the week.\nAcceptance criteria:\n- Choosing ‘All except injured’ shows only Active, Resting or Travelling athletes.',
+    description: 'As a Strydeloft coach, I want to see my athletes in one list, so that I plan the week.\nAcceptance criteria:\n- Choosing ‘All except injured’ shows only Active, Resting or Travelling athletes.',
   });
   assert.deepEqual(rules(except), ['EDGE-STATE']);
 });
@@ -253,38 +253,38 @@ test('EDGE-STATE group sub-check fires on "Other" and "All except" without a sta
 test('EDGE-STATE group sub-check stays silent on a named option with a complete list', () => {
   // Clean near-miss from the debate: "Express" is not a complement name.
   const express = checkStory({
-    description: 'As a Lumen Home shopper, I want to choose a delivery speed, so that my lamp arrives when I am home.\nAcceptance criteria:\n- Given I am at checkout, When I choose \'Express\', Then only Next-day or Same-day options are listed.',
+    description: 'As a Tobbergate Home shopper, I want to choose a delivery speed, so that my lamp arrives when I am home.\nAcceptance criteria:\n- Given I am at checkout, When I choose \'Express\', Then only Next-day or Same-day options are listed.',
   });
   assert.ok(!rules(express).includes('EDGE-STATE'));
 
   // Real parent states are left out on purpose.
   const open = checkStory({
-    description: 'As a Kestrel Bank customer, I want to see my support requests, so that I can follow up.\nAcceptance criteria:\n- When I choose \'Open\', Then only New, Assigned or Waiting requests are listed.\n- When I choose \'Under review\', Then only Assigned or Waiting requests are listed.',
+    description: 'As a Varrowmere Bank customer, I want to see my support requests, so that I can follow up.\nAcceptance criteria:\n- When I choose \'Open\', Then only New, Assigned or Waiting requests are listed.\n- When I choose \'Under review\', Then only Assigned or Waiting requests are listed.',
   });
   assert.ok(!rules(open).includes('EDGE-STATE'));
 
   // A complement name with no "only" list does not fire either.
   const noList = checkStory({
-    description: 'As a Lumen Home shopper, I want to filter my orders, so that I find one quickly.\nAcceptance criteria:\n- The filter has the options \'Delivered\' and \'Not delivered\'.',
+    description: 'As a Tobbergate Home shopper, I want to filter my orders, so that I find one quickly.\nAcceptance criteria:\n- The filter has the options \'Delivered\' and \'Not delivered\'.',
   });
   assert.ok(!rules(noList).includes('EDGE-STATE'));
 });
 
 // Rules 0.4.0 (Kate's decisions, 26 Nov).
 test('"enrolled", "enroll" and "completed" no longer trigger EDGE-STATE', () => {
-  for (const iWant of ['update the details of enrolled members', 'enroll my child in a PaceMate kids class', 'change my booking as long as the class has not been completed']) {
-    const result = checkStory({ description: `As a PaceMate member, I want to ${iWant}, so that my plans stay right.\nAcceptance criteria:\n- Saving shows "Saved" and the new value.` });
+  for (const iWant of ['update the details of enrolled members', 'enroll my child in a Strydeloft kids class', 'change my booking as long as the class has not been completed']) {
+    const result = checkStory({ description: `As a Strydeloft member, I want to ${iWant}, so that my plans stay right.\nAcceptance criteria:\n- Saving shows "Saved" and the new value.` });
     assert.ok(!rules(result).includes('EDGE-STATE'), iWant);
   }
 });
 
 test('"properly" on an untestable AC line raises AC-UNTESTABLE only (one label per phrase, 0.5.1)', () => {
   const result = checkStory({
-    description: 'As a Lumen Home shopper, I want to save a delivery address, so that parcels arrive.\nAcceptance criteria:\n- Saving shows "Address saved".\n- Invalid postcodes are handled properly.',
+    description: 'As a Tobbergate Home shopper, I want to save a delivery address, so that parcels arrive.\nAcceptance criteria:\n- Saving shows "Address saved".\n- Invalid postcodes are handled properly.',
   });
   assert.deepEqual(rules(result), ['AC-UNTESTABLE']);
   const inWant = checkStory({
-    description: 'As a Lumen Home shopper, I want my address saved properly, so that parcels arrive.\nAcceptance criteria:\n- Saving shows "Address saved".',
+    description: 'As a Tobbergate Home shopper, I want my address saved properly, so that parcels arrive.\nAcceptance criteria:\n- Saving shows "Address saved".',
   });
   assert.deepEqual(rules(inWant), ['VAGUE-WORD']);
 });
@@ -317,12 +317,12 @@ test('EDGE-STATE exclusion form stays silent without a complement option name', 
 // Rules 0.5.0 (Kate's decision, 27 Nov).
 test('a state word right after "by" (filter by status) does not fire EDGE-STATE', () => {
   const byStatus = checkStory({
-    description: 'As a Kestrel Bank customer, I want to filter my payments by status, so that I see the ones that need action.\nAcceptance criteria:\n- When I choose "Pending", then only pending payments appear.',
+    description: 'As a Varrowmere Bank customer, I want to filter my payments by status, so that I see the ones that need action.\nAcceptance criteria:\n- When I choose "Pending", then only pending payments appear.',
   });
   assert.ok(!rules(byStatus).includes('EDGE-STATE'));
 
   const change = checkStory({
-    description: 'As a PaceMate member, I want to change the status of my plan, so that I can pause it.\nAcceptance criteria:\n- Saving shows the new plan on my profile.',
+    description: 'As a Strydeloft member, I want to change the status of my plan, so that I can pause it.\nAcceptance criteria:\n- Saving shows the new plan on my profile.',
   });
   assert.ok(rules(change).includes('EDGE-STATE'));
 });
@@ -330,11 +330,11 @@ test('a state word right after "by" (filter by status) does not fire EDGE-STATE'
 // Rules 0.5.2 (28 Nov): 'freeze' is a state word (SQC-68 miss).
 test('EDGE-STATE fires on "freeze" unless the AC say how to unfreeze', () => {
   const missing = checkStory({
-    description: 'As a Kestrel Bank customer, I want to freeze my savings pot, so that I keep the money for my holiday.\nAcceptance criteria:\n- A frozen pot shows a lock icon.',
+    description: 'As a Varrowmere Bank customer, I want to freeze my savings pot, so that I keep the money for my holiday.\nAcceptance criteria:\n- A frozen pot shows a lock icon.',
   });
   assert.ok(rules(missing).includes('EDGE-STATE'));
   const covered = checkStory({
-    description: 'As a Kestrel Bank customer, I want to freeze my savings pot, so that I keep the money for my holiday.\nAcceptance criteria:\n- A frozen pot shows a lock icon.\n- I can unfreeze the pot at any time from its settings.',
+    description: 'As a Varrowmere Bank customer, I want to freeze my savings pot, so that I keep the money for my holiday.\nAcceptance criteria:\n- A frozen pot shows a lock icon.\n- I can unfreeze the pot at any time from its settings.',
   });
   assert.ok(!rules(covered).includes('EDGE-STATE'));
 });
@@ -342,11 +342,11 @@ test('EDGE-STATE fires on "freeze" unless the AC say how to unfreeze', () => {
 // Rules 0.5.3 (28 Nov): "already" about a past event does not cover in-flight records (SQC-71 miss).
 test('"already received" does not silence EDGE-STATE, but "already marked" does', () => {
   const pastEvent = checkStory({
-    description: 'As a Lumen Home shopper, I want to hide an order from my history, so that a present stays a surprise.\nAcceptance criteria:\n- A hidden order no longer appears in my order history.\n- Emails I already received are not changed.',
+    description: 'As a Tobbergate Home shopper, I want to hide an order from my history, so that a present stays a surprise.\nAcceptance criteria:\n- A hidden order no longer appears in my order history.\n- Emails I already received are not changed.',
   });
   assert.ok(rules(pastEvent).includes('EDGE-STATE'));
   const inFlight = checkStory({
-    description: 'As a Lumen Home shopper, I want to hide an order from my history, so that a present stays a surprise.\nAcceptance criteria:\n- A hidden order no longer appears in my order history.\n- An order that is already dispatched can be hidden too, and tracking emails still arrive.',
+    description: 'As a Tobbergate Home shopper, I want to hide an order from my history, so that a present stays a surprise.\nAcceptance criteria:\n- A hidden order no longer appears in my order history.\n- An order that is already dispatched can be hidden too, and tracking emails still arrive.',
   });
   assert.ok(!rules(inFlight).includes('EDGE-STATE'));
 });
@@ -354,20 +354,20 @@ test('"already received" does not silence EDGE-STATE, but "already marked" does'
 // Rules 0.5.4 (28 Nov): placeholder or pointer-only AC count as missing (SQC-60, SQC-65 misses).
 test('AC-MISSING fires when the AC section only holds "TBD" or a pointer to an attachment', () => {
   for (const ac of ['TBD, to be agreed with the fraud team.', 'See attached mock-up (gift-v2.png).', 'To be defined after refinement']) {
-    const result = checkStory({ description: `As a Kestrel Bank customer, I want a payment alert, so that I spot payments I did not make.\nAcceptance criteria\n${ac}` });
+    const result = checkStory({ description: `As a Varrowmere Bank customer, I want a payment alert, so that I spot payments I did not make.\nAcceptance criteria\n${ac}` });
     assert.deepEqual(rules(result), ['AC-MISSING'], ac);
     assert.equal(result.flags[0].quote, ac);
   }
-  const real = checkStory({ description: 'As a Kestrel Bank customer, I want a payment alert, so that I spot payments I did not make.\nAcceptance criteria\n- See attached mock-up for the layout.\n- A card payment over my chosen amount sends a push notification within 1 minute.' });
+  const real = checkStory({ description: 'As a Varrowmere Bank customer, I want a payment alert, so that I spot payments I did not make.\nAcceptance criteria\n- See attached mock-up for the layout.\n- A card payment over my chosen amount sends a push notification within 1 minute.' });
   assert.ok(!rules(real).includes('AC-MISSING'));
 });
 
 // Rules 0.5.5 (28 Nov): look judgements and states of mind are untestable (SQC-58, SQC-62 misses).
 test('AC-UNTESTABLE fires on "looks right" and on a person "understanding" something', () => {
   for (const line of ['Then the receipt should look right on mobile.', 'The courier understands the delivery note.', 'The new layout makes sense to shoppers.']) {
-    const result = checkStory({ description: `As a Lumen Home shopper, I want a printable receipt, so that I can claim expenses.\nAcceptance criteria\n- Clicking Print opens the receipt as a PDF.\n- ${line}` });
+    const result = checkStory({ description: `As a Tobbergate Home shopper, I want a printable receipt, so that I can claim expenses.\nAcceptance criteria\n- Clicking Print opens the receipt as a PDF.\n- ${line}` });
     assert.ok(rules(result).includes('AC-UNTESTABLE'), line);
   }
-  const ok = checkStory({ description: 'As a Lumen Home shopper, I want a printable receipt, so that I can claim expenses.\nAcceptance criteria\n- Clicking Print opens the receipt as a PDF with the order number, date and VAT amount.' });
+  const ok = checkStory({ description: 'As a Tobbergate Home shopper, I want a printable receipt, so that I can claim expenses.\nAcceptance criteria\n- Clicking Print opens the receipt as a PDF with the order number, date and VAT amount.' });
   assert.ok(!rules(ok).includes('AC-UNTESTABLE'));
 });
