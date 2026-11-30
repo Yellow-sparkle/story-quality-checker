@@ -38,15 +38,20 @@ Rovo chat (on a Jira issue)
            -> src/checker: parse -> rules -> quote check -> rank -> cap at 5
       <- flags: rule, quote, location, source, why it matters, suggestion
    -> agent shows the flags, asks one question per flag, and the author decides
+   -> action "record-decision" (Forge function, src/decisions.js)
+           -> saves the author's answer per flag in app storage:
+              "I'll fix it", "I need input" or "Not an issue"
 ```
 
 | Path | What it is |
 | --- | --- |
-| `manifest.yml` | Forge manifest: `rovo:agent`, `action`, `function`, scope `read:jira-work` |
-| `src/index.js` | The action handler. Reads the issue with `asUser()`, never writes to Jira. |
+| `manifest.yml` | Forge manifest: `rovo:agent`, two `action`s, `function`, scopes `read:jira-work` and `storage:app` |
+| `src/index.js` | The check-story action handler. Reads the issue with `asUser()`, never writes to Jira. |
+| `src/decisions.js` | The record-decision action handler. Saves the author's answer to one flag in Forge storage (KVS), keyed by issue and rule: issue key, rule ID, decision, rules version and time. No story text, quotes or user IDs are saved. A new answer for the same flag replaces the old one. |
 | `src/checker/` | Parser, rules, word lists and rule catalog. Plain JavaScript, no Forge dependency, so it can be tested offline. |
 | `test/` | Unit tests on made-up stories (`npm test`). |
-| `scripts/run-golden-set.js` | Runs the checker over the golden-set CSV, 3 runs per story, and checks the flags are identical across runs. Only the dev split runs by default; it refuses the sealed split before 14 Dec. It never writes labels. |
+| `scripts/run-golden-set.js` | Runs the checker over the golden-set CSV, 3 runs per story, and checks the flags are identical across runs. Only the dev split runs by default. It refuses any run that would include a row whose split is not `dev` (`--split sealed`, `--split holdout`, `--split all` or any other name) unless `--allow-sealed` is given, and it flags Dalpiaz stories found outside the dev split. It never writes labels. |
+| `scripts/splits.js` | Which splits count as tuning (`dev` only) and which rows are Dalpiaz stories. |
 
 ## Run it
 
@@ -54,7 +59,7 @@ Rovo chat (on a Jira issue)
 npm install
 npm test
 forge deploy
-forge install --upgrade   # once, because the app now asks for the read:jira-work scope
+forge install --upgrade   # once, because the app now asks for the read:jira-work and storage:app scopes
 ```
 
 Then open a Jira story, open Rovo chat, pick the Story Quality Checker agent and ask it to check the story.
@@ -64,6 +69,8 @@ To run the golden set (kept outside this repository):
 ```
 node scripts/run-golden-set.js "path/to/golden-set.csv" --split dev --runs 3 --out eval-results/dev.csv
 ```
+
+Held-out stories (any split other than `dev`) run only once, on the agreed sealed run date, with `--allow-sealed`. Until then the script refuses them, whatever `--split` says.
 
 ## Not in this version yet
 
@@ -77,5 +84,5 @@ The rules are based on the two frameworks below. Each rule keeps its source in t
 
 - Rules are based on the Quality User Story (QUS) framework: Lucassen, G., Dalpiaz, F., van der Werf, J. M. E. M., and Brinkkemper, S. (2016). Improving agile requirements: the Quality User Story framework and tool. *Requirements Engineering*, 21(3), 383-403.
 - INVEST: Wake, B. (2003). INVEST in Good Stories, and SMART Tasks.
-- Part of the evaluation set uses story sentences from Dalpiaz, F. (2018). *Requirements data sets (user stories)*. Mendeley Data, v1, doi:10.17632/7zbk8zsd8y.1, licensed CC BY 4.0. Acceptance criteria for those stories were added by us and are used for tuning only.
+- Part of the evaluation set uses story sentences from Dalpiaz, F. (2018). *Requirements data sets (user stories)*. Mendeley Data, v1, doi:10.17632/7zbk8zsd8y.1, licensed CC BY 4.0. Acceptance criteria for those stories were added by us. Dalpiaz stories are for tuning only: they belong in the dev split and are not used to report held-out results. If a Dalpiaz story is found in a held-out split, `scripts/run-golden-set.js` warns and marks it `dalpiaz_tuning_only = yes` in its output, so it can be left out of any held-out number.
 - All other test stories are about made-up products (Tobbergate Home, Strydeloft, Varrowmere Bank).

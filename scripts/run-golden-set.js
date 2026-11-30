@@ -6,8 +6,12 @@
  *   node scripts/run-golden-set.js <path/to/golden-set.csv> [--split dev] [--runs 3] [--out results.csv]
  *
  * Rules from the PRD (F6) that this script enforces:
- *   - Only the dev split runs by default. Sealed stories must not be run before
- *     14 Dec (F6.6), so the "sealed" split is refused unless --allow-sealed is given.
+ *   - Only the dev split runs by default. Held-out stories must not be run before
+ *     the agreed sealed run date (F6.6). Any run that would include a row whose
+ *     split is not "dev" is refused unless --allow-sealed is given. This covers
+ *     --split sealed, --split holdout, --split all and any other held-out name.
+ *   - Dalpiaz stories are for tuning only. A Dalpiaz story outside the dev split
+ *     is flagged in the output (dalpiaz_tuning_only = yes) and in the summary.
  *   - The script never writes labels. It reads `kate_label` (Kate's own labels) only
  *     to compare, and ignores `draft_expected_flags` (Claude's drafts).
  *   - Every story runs N times (default 3) and the script reports whether the
@@ -18,6 +22,7 @@
 import fs from 'node:fs';
 import { checkStory } from '../src/checker/index.js';
 import { parseCsv } from './csv.js';
+import { isHeldOut, isDalpiaz, dalpiazHeldOut, heldOutBySplit } from './splits.js';
 
 /** Quote a value for CSV output. */
 function csvCell(v) {
@@ -39,12 +44,20 @@ function main() {
   const runs = Number(opt('runs', '3'));
   const out = opt('out', null);
 
-  if (split === 'sealed' && !args.includes('--allow-sealed')) {
-    console.error('Refusing to run the sealed split. Sealed stories are not run before 14 Dec (PRD F6.6). Pass --allow-sealed on the agreed date.');
+  const rows = parseCsv(fs.readFileSync(file, 'utf8')).filter((r) => split === 'all' || r.split === split);
+
+  // The guard looks at the rows, not the --split name, so "holdout", "all" or a
+  // new split name cannot slip held-out stories through.
+  const heldOut = heldOutBySplit(rows);
+  if (Object.keys(heldOut).length && !args.includes('--allow-sealed')) {
+    const list = Object.entries(heldOut).map(([s, n]) => `${n} ${s}`).join(', ');
+    console.error(`Refusing to run held-out stories (${list}). Held-out stories run only on the agreed sealed run date (PRD F6.6). Use --split dev, or pass --allow-sealed on that date.`);
     process.exit(2);
   }
-
-  const rows = parseCsv(fs.readFileSync(file, 'utf8')).filter((r) => split === 'all' || r.split === split);
+  const dalpiaz = dalpiazHeldOut(rows);
+  if (dalpiaz.length) {
+    console.warn(`Warning: ${dalpiaz.length} Dalpiaz stories are in a held-out split (${dalpiaz.map((r) => r.id).join(', ')}). Dalpiaz stories are for tuning only, so leave them out of any held-out number.`);
+  }
   const results = [];
   let stable = 0;
 
@@ -68,6 +81,7 @@ function main() {
       shown: result.flags.length,
       folded: result.moreFlags.length,
       stable_across_runs: isStable ? 'yes' : 'NO',
+      dalpiaz_tuning_only: isHeldOut(r) && isDalpiaz(r) ? 'yes' : '',
       kate_label: r.kate_label || '',
     });
   }
