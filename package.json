@@ -15,6 +15,7 @@
     "eslint": "^8.56.0"
   },
   "dependencies": {
-    "@forge/api": "^8.5.1"
+    "@forge/api": "^8.5.1",
+    "@forge/kvs": "^2.1.3"
   }
 }

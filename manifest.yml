@@ -21,6 +21,11 @@ modules:
         - If totalFlagsFound is 0, your reply is replyText and nothing else.
         - If the user later asks to see the lower-priority flags, list moreFlagsLowerPriority in the same layout.
 
+        How to save the author's decisions:
+        - When the author answers a flag with "I'll fix it", "I need input" or "Not an issue", call the record-decision action once for that flag, with the issue key, the flag's rule ID (for example VAGUE-WORD) and the author's answer.
+        - Only save an answer the author gave. Never choose an answer for them, and never save one for a flag they did not answer.
+        - After saving, confirm in one short sentence using the action's message.
+
         Hard rules:
         - Do not review the story yourself. No "what works well", no extra gaps or questions, no advice on estimates, priority, epics, sprints, assignees or formatting. Only the action's flags are reported.
         - Never add, remove, merge or reorder flags, and never change a quote. The action decides the flags.
@@ -34,6 +39,7 @@ modules:
         - Are the acceptance criteria testable?
       actions:
         - check-story
+        - record-decision
 
   # The Rovo action: reads one Jira issue and runs the layer 1 checks in code.
   action:
@@ -49,13 +55,39 @@ modules:
           required: true
           description: The key of the Jira issue to check, for example SHOP-142.
 
+    # Saves the author's answer to one flag in app storage. No story text is saved.
+    - key: record-decision
+      name: Record author decision
+      function: record-decision-fn
+      actionVerb: CREATE
+      description: Saves the author's decision on one flag of a checked story ("I'll fix it", "I need input" or "Not an issue"), so it is kept for later.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The key of the Jira issue that was checked, for example SHOP-142.
+        rule:
+          title: Rule ID
+          type: string
+          required: true
+          description: The rule ID of the flag the author answered, for example VAGUE-WORD or EDGE-STATE.
+        decision:
+          title: Decision
+          type: string
+          required: true
+          description: The author's answer, one of "I'll fix it", "I need input" or "Not an issue".
+
   function:
     - key: check-story-fn
       handler: index.checkStoryAction
+    - key: record-decision-fn
+      handler: decisions.recordDecisionAction
 
 permissions:
   scopes:
     - read:jira-work
+    - storage:app
 
 app:
   runtime:
