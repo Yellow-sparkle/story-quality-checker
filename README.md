@@ -1,5 +1,10 @@
 # Story Quality Checker
 
+**Status**
+
+Rovo check: 45 of 45 test chats matched the expected flags.
+Open: merge PR 5 and grade the Rovo questions.
+
 A Rovo agent for Jira, built on Atlassian Forge, that reviews a user story before refinement and flags what is missing. Each flag quotes the exact sentence and names the rule behind it. At most five flags are shown. The checker never rewrites the story: the author decides what to change.
 
 > The checker asks the awkward questions, so you don't have to.
