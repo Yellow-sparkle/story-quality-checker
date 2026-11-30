@@ -58,21 +58,27 @@ export function countLine(issueKey, total, shown) {
 
 /**
  * The reply the agent posts, built in code so Rovo copies it instead of writing
- * its own review. The only thing the agent adds is one clarifying question per
- * flag, on the line marked QUESTION_MARKER.
+ * its own review. The only thing the agent writes is one clarifying question per
+ * flag, in place of QUESTION_PLACEHOLDER. Rule sources (INVEST, QUS) stay in the
+ * JSON and the README, not in the reply.
  */
-export const QUESTION_MARKER = 'Question for the team:';
+export const QUESTION_PLACEHOLDER = '(one question about this flag)';
 
 export function buildReplyText(summaryLine, shown, moreCount, notices) {
   const lines = [summaryLine];
   shown.forEach((f) => {
-    const trigger = f.triggerWord ? `, triggered by "${f.triggerWord}"` : '';
+    const sameAsQuote = f.triggerWord && f.triggerWord.trim() === String(f.quote).trim();
+    const trigger = f.triggerWord && !sameAsQuote ? `, triggered by "${f.triggerWord}"` : '';
     lines.push('');
-    lines.push(`${f.position}. ${f.ruleName} [${f.source}]`);
+    lines.push(`**${f.position}. ${f.ruleName}**`);
     lines.push(`"${f.quote}" in ${f.location}${trigger}`);
     lines.push(f.whyItMatters);
-    lines.push(`${QUESTION_MARKER} `);
-    lines.push(f.suggestion);
+    lines.push('');
+    lines.push('**Question for the team**');
+    lines.push(`- ${QUESTION_PLACEHOLDER}`);
+    lines.push('');
+    lines.push('**What to add**');
+    lines.push(`- ${f.suggestion}`);
   });
   if (moreCount > 0) {
     lines.push('');
@@ -120,7 +126,7 @@ function toAgentResponse(issueKey, summary, result) {
     notices: result.notices,
     instructions: result.totalFlags === 0
       ? 'No flags. Your whole reply is replyText, copied exactly. Add nothing before or after it: no review, no gaps, no questions, no advice.'
-      : `Your whole reply is replyText, copied exactly. The only change you make: after each "${QUESTION_MARKER}" write one short question the author could ask the team about that flag's quote only. Add nothing else before, between or after: no review of your own, no extra gaps, no score, no rewrite.`,
+      : `Your whole reply is replyText, copied exactly, keeping its bold and bullets. The only change you make: replace each "${QUESTION_PLACEHOLDER}" with one short question the author could ask the team about that flag's quote only. Add nothing else before, between or after: no review of your own, no extra gaps, no score, no rewrite.`,
   };
 }
 

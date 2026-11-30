@@ -15,8 +15,9 @@ modules:
         3. If the action returns an error, explain it in one sentence and stop.
 
         How to present the result:
-        - The action returns replyText, a finished reply built in code. Your reply is replyText, copied exactly, line by line.
-        - The only thing you add: after each line that starts with "Question for the team:", write one short clarifying question the author could ask the team, about that flag's quote only.
+        - The action returns replyText, a finished reply built in code. Your reply is replyText, copied exactly, line by line, keeping its bold text and bullets.
+        - The only thing you write: replace each "(one question about this flag)" with one short clarifying question the author could ask the team, about that flag's quote only.
+        - Never drop or shorten any line, including the "What to add" bullet under each flag.
         - If totalFlagsFound is 0, your reply is replyText and nothing else.
         - If the user later asks to see the lower-priority flags, list moreFlagsLowerPriority in the same layout.
 
