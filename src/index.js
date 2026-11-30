@@ -143,5 +143,30 @@ export async function checkStoryAction(payload) {
     droppedQuotes: result.droppedQuotes.length,
   }));
 
-  return toAgentResponse(issueKey, summary, result);
+  const agentResponse = toAgentResponse(issueKey, summary, result);
+  logRovoTestRecord(issueKey, agentResponse);
+  return agentResponse;
+}
+
+/**
+ * Rovo test log (file 22, section 3, check 0). Records the exact JSON the agent
+ * receives, so each chat can be compared with it. It contains story quotes, so it
+ * runs only when the Forge variable SQC_TEST_LOG is "on" (set in development only)
+ * and only for the SQC Rovo Test project (keys SQCR-n), which holds test stories.
+ */
+export function rovoTestRecord(issueKey, agentResponse, env = process.env) {
+  if (env.SQC_TEST_LOG !== 'on' || !/^SQCR-\d+$/.test(issueKey)) return null;
+  return {
+    event: 'rovo_test_action_output',
+    issueKey,
+    rulesVersion: agentResponse.rulesVersion,
+    summaryLine: agentResponse.summaryLine,
+    flags: (agentResponse.flagsShown || []).map((f) => ({ position: f.position, rule: f.rule, quote: f.quote })),
+    moreFlagsCount: agentResponse.moreFlagsCount,
+  };
+}
+
+function logRovoTestRecord(issueKey, agentResponse) {
+  const record = rovoTestRecord(issueKey, agentResponse);
+  if (record) console.log(JSON.stringify(record));
 }
