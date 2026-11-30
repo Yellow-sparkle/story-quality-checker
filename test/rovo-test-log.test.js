@@ -28,3 +28,28 @@ test('Rovo test log records rule, order, quote, summaryLine and moreFlagsCount',
     moreFlagsCount: 0,
   });
 });
+
+import { buildReplyText, QUESTION_MARKER } from '../src/index.js';
+
+test('Reply text for a clean story is the count line and the notices only', () => {
+  const text = buildReplyText('No layer 1 issues were found for SQCR-1.', [], 0, ['No team Definition of Ready is connected yet, so only the universal checks ran.']);
+  assert.equal(text, 'No layer 1 issues were found for SQCR-1.\n\nNo team Definition of Ready is connected yet, so only the universal checks ran.');
+  assert.ok(!text.includes(QUESTION_MARKER));
+  assert.ok(!text.includes('Please decide'));
+});
+
+test('Reply text keeps flag order, exact quotes, trigger word and "N more"', () => {
+  const shown = [
+    { position: 1, ruleName: 'A', source: 'S1', quote: 'q "one"', location: 'AC line 1', triggerWord: 'fast', whyItMatters: 'w1', suggestion: 's1' },
+    { position: 2, ruleName: 'B', source: 'S2', quote: 'q2', location: 'I want clause', triggerWord: null, whyItMatters: 'w2', suggestion: 's2' },
+  ];
+  const text = buildReplyText('SQCR-12: 8 flags found, the top 2 shown.', shown, 6, ['n1']);
+  const lines = text.split('\n');
+  assert.equal(lines[0], 'SQCR-12: 8 flags found, the top 2 shown.');
+  assert.ok(text.indexOf('1. A [S1]') < text.indexOf('2. B [S2]'));
+  assert.ok(text.includes('"q "one"" in AC line 1, triggered by "fast"'));
+  assert.ok(text.includes('"q2" in I want clause\n'));
+  assert.equal(text.split(QUESTION_MARKER).length - 1, 2);
+  assert.ok(text.includes('6 more, lower priority. Ask to see them.'));
+  assert.ok(text.endsWith('"I\'ll fix it", "I need input" or "Not an issue".'));
+});

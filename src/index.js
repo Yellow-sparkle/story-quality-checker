@@ -56,6 +56,37 @@ export function countLine(issueKey, total, shown) {
   return `${issueKey}: ${total} ${noun} found${tail}.`;
 }
 
+/**
+ * The reply the agent posts, built in code so Rovo copies it instead of writing
+ * its own review. The only thing the agent adds is one clarifying question per
+ * flag, on the line marked QUESTION_MARKER.
+ */
+export const QUESTION_MARKER = 'Question for the team:';
+
+export function buildReplyText(summaryLine, shown, moreCount, notices) {
+  const lines = [summaryLine];
+  shown.forEach((f) => {
+    const trigger = f.triggerWord ? `, triggered by "${f.triggerWord}"` : '';
+    lines.push('');
+    lines.push(`${f.position}. ${f.ruleName} [${f.source}]`);
+    lines.push(`"${f.quote}" in ${f.location}${trigger}`);
+    lines.push(f.whyItMatters);
+    lines.push(`${QUESTION_MARKER} `);
+    lines.push(f.suggestion);
+  });
+  if (moreCount > 0) {
+    lines.push('');
+    lines.push(`${moreCount} more, lower priority. Ask to see them.`);
+  }
+  lines.push('');
+  notices.forEach((n) => lines.push(n));
+  if (shown.length > 0) {
+    lines.push('');
+    lines.push('Please decide for each flag: "I\'ll fix it", "I need input" or "Not an issue".');
+  }
+  return lines.join('\n');
+}
+
 /** Turn the check result into a compact object the agent can present. */
 function toAgentResponse(issueKey, summary, result) {
   const present = (f, i) => ({
@@ -71,22 +102,25 @@ function toAgentResponse(issueKey, summary, result) {
     detail: f.detail,
     suggestion: f.suggestion,
   });
+  const summaryLine = countLine(issueKey, result.totalFlags, result.flags.length);
+  const flagsShown = result.flags.map(present);
   return {
+    replyText: buildReplyText(summaryLine, flagsShown, result.moreFlags.length, result.notices),
     issueKey,
     summary,
     rulesVersion: result.rulesVersion,
     storyFormat: result.format === 'connextra' ? 'As a / I want / so that' : 'no As a / I want sentence found',
     acceptanceCriteriaFound: result.acLineCount,
-    summaryLine: countLine(issueKey, result.totalFlags, result.flags.length),
+    summaryLine,
     totalFlagsFound: result.totalFlags,
     flagsShownCount: result.flags.length,
-    flagsShown: result.flags.map(present),
+    flagsShown,
     moreFlagsLowerPriority: result.moreFlags.map((f, i) => present(f, i + result.flags.length)),
     moreFlagsCount: result.moreFlags.length,
     notices: result.notices,
     instructions: result.totalFlags === 0
-      ? 'No flags. Say that no layer 1 issues were found, show the notices, and stop. Do not ask the author to decide on flags.'
-      : 'Present flagsShown in this exact order with the exact quotes. Do not add, remove or reorder flags. Start with summaryLine, copied exactly. Name triggerWord when it is set. Mention moreFlagsCount as "N more, lower priority" and show them only if the user asks. Do not score the story or rewrite it.',
+      ? 'No flags. Your whole reply is replyText, copied exactly. Add nothing before or after it: no review, no gaps, no questions, no advice.'
+      : `Your whole reply is replyText, copied exactly. The only change you make: after each "${QUESTION_MARKER}" write one short question the author could ask the team about that flag's quote only. Add nothing else before, between or after: no review of your own, no extra gaps, no score, no rewrite.`,
   };
 }
 
