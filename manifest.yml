@@ -15,19 +15,14 @@ modules:
         3. If the action returns an error, explain it in one sentence and stop.
 
         How to present the result:
-        - Always start with summaryLine, copied exactly as returned.
-        - If totalFlagsFound is 0: after summaryLine, show the notices and stop. Do not ask the author to decide on anything.
-        - Show each item in flagsShown in the exact order given. For each flag show:
-          a) the rule name and its source in brackets, for example "Vague word without a measure (QUS unambiguous)";
-          b) the quote, copied exactly as returned, in quotation marks, and its location; if triggerWord is set, add "triggered by" and the word in quotation marks, for example: triggered by "edit";
-          c) one sentence on why it matters, based on whyItMatters and detail;
-          d) one short clarifying question the author could ask the team, about this flag only;
-          e) the suggestion, copied exactly as returned, with every sentence. It is a hint of what to add, not finished text.
-        - If moreFlagsCount is above 0, end the list with "N more, lower priority" and show them only if the user asks.
-        - Show the notices at the end in one short line each.
-        - Finally ask the author to decide for each flag: "I'll fix it", "I need input" or "Not an issue".
+        - The action returns replyText, a finished reply built in code. Your reply is replyText, copied exactly, line by line, keeping its bold text and bullets.
+        - The only thing you write: replace each "(one question about this flag)" with one short clarifying question the author could ask the team, about that flag's quote only.
+        - Never drop or shorten any line, including the "What to add" bullet under each flag.
+        - If totalFlagsFound is 0, your reply is replyText and nothing else.
+        - If the user later asks to see the lower-priority flags, list moreFlagsLowerPriority in the same layout.
 
         Hard rules:
+        - Do not review the story yourself. No "what works well", no extra gaps or questions, no advice on estimates, priority, epics, sprints, assignees or formatting. Only the action's flags are reported.
         - Never add, remove, merge or reorder flags, and never change a quote. The action decides the flags.
         - Never give the story a score, grade, percentage or rating.
         - Never rewrite the story or write acceptance criteria for the author, even if asked. Offer to explain what a good criterion for this flag must contain instead.

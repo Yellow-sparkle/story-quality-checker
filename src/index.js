@@ -56,6 +56,43 @@ export function countLine(issueKey, total, shown) {
   return `${issueKey}: ${total} ${noun} found${tail}.`;
 }
 
+/**
+ * The reply the agent posts, built in code so Rovo copies it instead of writing
+ * its own review. The only thing the agent writes is one clarifying question per
+ * flag, in place of QUESTION_PLACEHOLDER. Rule sources (INVEST, QUS) stay in the
+ * JSON and the README, not in the reply.
+ */
+export const QUESTION_PLACEHOLDER = '(one question about this flag)';
+
+export function buildReplyText(summaryLine, shown, moreCount, notices) {
+  const lines = [summaryLine];
+  shown.forEach((f) => {
+    const sameAsQuote = f.triggerWord && f.triggerWord.trim() === String(f.quote).trim();
+    const trigger = f.triggerWord && !sameAsQuote ? `, triggered by "${f.triggerWord}"` : '';
+    lines.push('');
+    lines.push(`**${f.position}. ${f.ruleName}**`);
+    lines.push(`"${f.quote}" in ${f.location}${trigger}`);
+    lines.push(f.whyItMatters);
+    lines.push('');
+    lines.push('**Question for the team**');
+    lines.push(`- ${QUESTION_PLACEHOLDER}`);
+    lines.push('');
+    lines.push('**What to add**');
+    lines.push(`- ${f.suggestion}`);
+  });
+  if (moreCount > 0) {
+    lines.push('');
+    lines.push(`${moreCount} more, lower priority. Ask to see them.`);
+  }
+  lines.push('');
+  notices.forEach((n) => lines.push(n));
+  if (shown.length > 0) {
+    lines.push('');
+    lines.push('Please decide for each flag: "I\'ll fix it", "I need input" or "Not an issue".');
+  }
+  return lines.join('\n');
+}
+
 /** Turn the check result into a compact object the agent can present. */
 function toAgentResponse(issueKey, summary, result) {
   const present = (f, i) => ({
@@ -71,22 +108,25 @@ function toAgentResponse(issueKey, summary, result) {
     detail: f.detail,
     suggestion: f.suggestion,
   });
+  const summaryLine = countLine(issueKey, result.totalFlags, result.flags.length);
+  const flagsShown = result.flags.map(present);
   return {
+    replyText: buildReplyText(summaryLine, flagsShown, result.moreFlags.length, result.notices),
     issueKey,
     summary,
     rulesVersion: result.rulesVersion,
     storyFormat: result.format === 'connextra' ? 'As a / I want / so that' : 'no As a / I want sentence found',
     acceptanceCriteriaFound: result.acLineCount,
-    summaryLine: countLine(issueKey, result.totalFlags, result.flags.length),
+    summaryLine,
     totalFlagsFound: result.totalFlags,
     flagsShownCount: result.flags.length,
-    flagsShown: result.flags.map(present),
+    flagsShown,
     moreFlagsLowerPriority: result.moreFlags.map((f, i) => present(f, i + result.flags.length)),
     moreFlagsCount: result.moreFlags.length,
     notices: result.notices,
     instructions: result.totalFlags === 0
-      ? 'No flags. Say that no layer 1 issues were found, show the notices, and stop. Do not ask the author to decide on flags.'
-      : 'Present flagsShown in this exact order with the exact quotes. Do not add, remove or reorder flags. Start with summaryLine, copied exactly. Name triggerWord when it is set. Mention moreFlagsCount as "N more, lower priority" and show them only if the user asks. Do not score the story or rewrite it.',
+      ? 'No flags. Your whole reply is replyText, copied exactly. Add nothing before or after it: no review, no gaps, no questions, no advice.'
+      : `Your whole reply is replyText, copied exactly, keeping its bold and bullets. The only change you make: replace each "${QUESTION_PLACEHOLDER}" with one short question the author could ask the team about that flag's quote only. Add nothing else before, between or after: no review of your own, no extra gaps, no score, no rewrite.`,
   };
 }
 
@@ -143,5 +183,30 @@ export async function checkStoryAction(payload) {
     droppedQuotes: result.droppedQuotes.length,
   }));
 
-  return toAgentResponse(issueKey, summary, result);
+  const agentResponse = toAgentResponse(issueKey, summary, result);
+  logRovoTestRecord(issueKey, agentResponse);
+  return agentResponse;
+}
+
+/**
+ * Rovo test log (file 22, section 3, check 0). Records the exact JSON the agent
+ * receives, so each chat can be compared with it. It contains story quotes, so it
+ * runs only when the Forge variable SQC_TEST_LOG is "on" (set in development only)
+ * and only for the SQC Rovo Test project (keys SQCR-n), which holds test stories.
+ */
+export function rovoTestRecord(issueKey, agentResponse, env = process.env) {
+  if (env.SQC_TEST_LOG !== 'on' || !/^SQCR-\d+$/.test(issueKey)) return null;
+  return {
+    event: 'rovo_test_action_output',
+    issueKey,
+    rulesVersion: agentResponse.rulesVersion,
+    summaryLine: agentResponse.summaryLine,
+    flags: (agentResponse.flagsShown || []).map((f) => ({ position: f.position, rule: f.rule, quote: f.quote })),
+    moreFlagsCount: agentResponse.moreFlagsCount,
+  };
+}
+
+function logRovoTestRecord(issueKey, agentResponse) {
+  const record = rovoTestRecord(issueKey, agentResponse);
+  if (record) console.log(JSON.stringify(record));
 }
