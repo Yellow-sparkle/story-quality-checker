@@ -28,6 +28,40 @@ Every rule is decided in code, so the same story gets the same flags in the same
 
 Rovo's language model does two things only: it presents the flags in the order the code returned them, and it words one clarifying question per flag.
 
+## How we measured it
+
+**Dev set (49 stories, 3 runs each, rules 0.5.5).** Labels were written by Kate, not by the checker.
+
+| Measure | Result |
+|---|---|
+| Precision (flags that were right) | 93% (40 of 43) |
+| Recall (gaps found) | 85% (40 of 47) |
+| Stable flags across 3 runs | 49 of 49 stories |
+| Clean stories with no flags | 15 of 17 |
+| False alarms | SQC-05, SQC-40, SQC-59 |
+
+Per rule (precision / recall):
+
+| Rule | Precision | Recall |
+|---|---|---|
+| AC-MISSING | 6/6 | 6/6 |
+| AC-UNTESTABLE | 7/7 | 7/10 |
+| GOAL-MISSING | 6/6 | 6/7 |
+| EDGE-ACCESS | 6/7 | 6/7 |
+| EDGE-STATE | 9/11 | 9/9 |
+| VAGUE-WORD | 6/6 | 6/8 |
+
+**Opik online evaluation (all 147 traces, judge model Claude Sonnet 5.5):**
+- json_valid: 1.00
+- rule_label_valid: 1.00
+- Context Precision: 0.97
+- Answer relevance: 0.89
+- Hallucination: flagged 17 of 147 traces
+
+The AI judges changed their verdict on 4 stories between identical runs, so treat them as a smoke signal, not as accuracy.
+
+**Unseen held-out test:** not run yet. It will be reported separately once the sealed stories are labeled.
+
 ## How it fits together
 
 ```
