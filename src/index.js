@@ -128,6 +128,15 @@ export function countLine(issueKey, total, shown, dorUsed = false) {
  */
 export const QUESTION_PLACEHOLDER = '(one question about this flag)';
 
+/**
+ * The location as the reader sees it. The rules and the scorer keep the short
+ * form "AC line 3"; only the reply spells it out as "Acceptance criteria line 3"
+ * (Canva design "SQCR-12 flag reply v2"). Other locations pass through unchanged.
+ */
+export function displayLocation(location) {
+  return String(location).replace(/^AC line (\d+)$/, 'Acceptance criteria line $1');
+}
+
 export function buildReplyText(summaryLine, shown, moreCount, notices) {
   const lines = [summaryLine];
   shown.forEach((f) => {
@@ -140,7 +149,7 @@ export function buildReplyText(summaryLine, shown, moreCount, notices) {
     else if (f.dorCitation && f.location !== f.dorCitation) dor = ` (${f.dorCitation})`;
     lines.push('');
     lines.push(`**${f.position}. ${f.ruleName}**`);
-    lines.push(`"${f.quote}" in ${f.location}${trigger}${dor}`);
+    lines.push(`"${f.quote}" in ${displayLocation(f.location)}${trigger}${dor}`);
     lines.push(f.whyItMatters);
     lines.push('');
     lines.push('**Question for the team**');

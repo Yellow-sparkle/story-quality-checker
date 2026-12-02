@@ -49,7 +49,7 @@ test('Reply text keeps flag order, exact quotes, trigger word and "N more"', () 
   assert.ok(text.indexOf('**1. A**') < text.indexOf('**2. B**'));
   assert.ok(!text.includes('S1') && !text.includes('S2'));
   assert.ok(text.includes('**What to add**\n- s1'));
-  assert.ok(text.includes('"q "one"" in AC line 1, triggered by "fast"'));
+  assert.ok(text.includes('"q "one"" in Acceptance criteria line 1, triggered by "fast"'));
   assert.ok(text.includes('"q2" in I want clause\n'));
   assert.equal(text.split(QUESTION_PLACEHOLDER).length - 1, 2);
   assert.ok(text.includes('6 more, lower priority. Ask to see them.'));
@@ -59,6 +59,19 @@ test('Reply text keeps flag order, exact quotes, trigger word and "N more"', () 
 test('Reply text does not repeat the quote as the trigger word', () => {
   const shown = [{ position: 1, ruleName: 'No acceptance criteria', source: 'S', quote: 'TBD, to be agreed.', location: 'AC line 1', triggerWord: 'TBD, to be agreed.', whyItMatters: 'w', suggestion: 's' }];
   const text = buildReplyText('X-1: 1 flag found.', shown, 0, []);
-  assert.ok(text.includes('"TBD, to be agreed." in AC line 1\n'));
+  assert.ok(text.includes('"TBD, to be agreed." in Acceptance criteria line 1\n'));
   assert.ok(!text.includes('triggered by'));
+});
+
+import { displayLocation } from '../src/index.js';
+
+test('Only the reply spells out "AC line N"; stored flags keep the short form', () => {
+  assert.equal(displayLocation('AC line 12'), 'Acceptance criteria line 12');
+  assert.equal(displayLocation('"I want" clause'), '"I want" clause');
+  assert.equal(displayLocation('Story'), 'Story');
+  const flag = { position: 1, ruleName: 'A', quote: 'q', location: 'AC line 3', triggerWord: null, whyItMatters: 'w', suggestion: 's' };
+  const text = buildReplyText('X-1: 1 flag found.', [flag], 0, []);
+  assert.ok(text.includes('"q" in Acceptance criteria line 3\n'));
+  assert.ok(!text.includes('AC line'));
+  assert.equal(flag.location, 'AC line 3');
 });
