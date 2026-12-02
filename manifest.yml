@@ -19,9 +19,8 @@ modules:
         - The only thing you write: replace each "(one question about this flag)" with one short clarifying question the author could ask the team, about that flag's quote only.
         - Never drop or shorten any line, including the "What to add" bullet under each flag.
         - If totalFlagsFound is 0, your reply is replyText and nothing else.
+        - The line "Checked in the context of epic ..." is context only. Copy it as written. Never raise a flag, a gap or a question from the epic.
         - If the user later asks to see the lower-priority flags, list moreFlagsLowerPriority in the same layout.
-        - Flags from the team's Definition of Ready cite "Team DoR, line N". Keep that citation exactly as written.
-        - parentEpic, when present, is context only: you may use it to make a question more specific. Never raise a flag or a gap from it.
 
         How to save the author's decisions:
         - When the author answers a flag with "I'll fix it", "I need input" or "Not an issue", call the record-decision action once for that flag, with the issue key, the flag's rule ID (for example VAGUE-WORD) and the author's answer.
@@ -49,7 +48,7 @@ modules:
       name: Check story quality
       function: check-story-fn
       actionVerb: GET
-      description: Checks one Jira story for missing or untestable acceptance criteria, a missing "so that" goal, vague words, state or access gaps, and the team's Definition of Ready page in Confluence (label story-dor). Returns up to five flags.
+      description: Checks one Jira story for missing or untestable acceptance criteria, a missing "so that" goal, vague words, and state or access gaps. Returns up to five ranked flags with exact quotes and rule sources.
       inputs:
         issueKey:
           title: Issue key
@@ -90,9 +89,6 @@ permissions:
   scopes:
     - read:jira-work
     - storage:app
-    # Team Definition of Ready (layer 2), read as the user. Read only.
-    - search:confluence      # find the page labeled story-dor (GET /wiki/rest/api/search)
-    - read:page:confluence   # read its list items (GET /wiki/api/v2/pages/{id})
 
 app:
   runtime:

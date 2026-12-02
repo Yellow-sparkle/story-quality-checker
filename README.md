@@ -22,20 +22,11 @@ Built for Atlassian Codegeist 2026, category Apps for Software Teams.
 | EDGE-STATE | A state word (cancel, approve, publish, complete, ...) is in the "I want" clause, and the AC mention neither the reverse step nor items already in progress. Also fires when an AC line defines a quoted "Not ...", "Non-...", "Un...", "Other", "All except" or "Everything but" option as "only" a list of states, and asks which states belong to neither filter ("All except" and "Everything but" also fire on "except" and a list). A state word right after "by" ("filter by status") does not count. | Own rule |
 | VAGUE-WORD | A listed vague word (fast, easy, intuitive, flexible, properly, correctly, ...) is in the "I want" clause or an AC line, with no number and unit in the same clause. Numbers elsewhere in the AC do not cancel it. | QUS "unambiguous" |
 
-## Team Definition of Ready (layer 2)
-
-If your team keeps its Definition of Ready (DoR) on a Confluence page with the label `story-dor`, the checker reads it as the person running the check and checks the story against it. Setup is one step: create the page and add the label. A sample page and the full line mapping are in [docs/sample-dor-page.md](docs/sample-dor-page.md).
-
-- Each list item on the page is one numbered line. Six kinds of line are checked in code, matched by keywords on the line: story points set, a parent epic, a component, no "TBD" / "TODO" / "to be agreed", a "so that", and acceptance criteria. Any other line is listed as "Not checked automatically", so nothing is guessed.
-- Each DoR flag cites "Team DoR, line N". One flag per phrase: when a layer 1 flag already covers the line (GOAL-MISSING for "so that", AC-MISSING for acceptance criteria or a "TBD" placeholder), that flag gets "also Team DoR, line N" instead of a second flag.
-- DoR flags rank after GOAL-MISSING and before EDGE-ACCESS, inside the same cap of five.
-- The reply always says which page drove the flags ("Using DoR: <page title>"). With two labeled pages, the most recently edited one is used and the reply says so.
-- No page, a page you can't open, a page with no list items, or a Confluence error: the reply says "No DoR found, using universal checks." and the flags are exactly the rules 0.5.5 flags. `scripts/dor-equality.js` checks this against the frozen commit c7d4c66.
-- The parent epic's summary and description are read too, only to make the clarifying questions more specific. They never raise a flag.
-
 Words in the "so that" clause are not checked, because that clause states the benefit, which is not built or tested.
 
 Every rule is decided in code, so the same story gets the same flags in the same order on every run. Flags are ranked in a fixed order (AC-MISSING, AC-UNTESTABLE, GOAL-MISSING, EDGE-ACCESS, EDGE-STATE, VAGUE-WORD) and capped at five; the rest fold under "N more, lower priority". There is no score, grade or story generation.
+
+If the story has a parent epic, the reply names it under the count line: "Checked in the context of epic SHOP-10: Checkout redesign". The epic's summary is read as the user with the same `read:jira-work` scope. It is context only and never adds or changes a flag. A story with no parent epic gets no such line.
 
 Rovo's language model does two things only: it presents the flags in the order the code returned them, and it words one clarifying question per flag.
 
@@ -90,12 +81,9 @@ Rovo chat (on a Jira issue)
 
 | Path | What it is |
 | --- | --- |
-| `manifest.yml` | Forge manifest: `rovo:agent`, two `action`s, `function`, scopes `read:jira-work`, `storage:app`, `search:confluence` and `read:page:confluence` (all read only, apart from app storage) |
+| `manifest.yml` | Forge manifest: `rovo:agent`, two `action`s, `function`, scopes `read:jira-work` and `storage:app` |
 | `src/index.js` | The check-story action handler. Reads the issue with `asUser()`, never writes to Jira. |
 | `src/decisions.js` | The record-decision action handler. Saves the author's answer to one flag in Forge storage (KVS), keyed by issue and rule: issue key, rule ID, decision, rules version and time. No story text, quotes or user IDs are saved. A new answer for the same flag replaces the old one. |
-| `src/dor/` | Team DoR: find the `story-dor` page as the user (`confluence.js`), split it into numbered lines (`lines.js`) and check them (`checks.js`). |
-| `docs/sample-dor-page.md` | The 8-line Brindlecove Market sample DoR page and the one-step setup note. |
-| `scripts/dor-equality.js` | No-DoR equality test: with no DoR page, the dev stories must give exactly the flags of frozen rules 0.5.5. |
 | `src/checker/` | Parser, rules, word lists and rule catalog. Plain JavaScript, no Forge dependency, so it can be tested offline. |
 | `test/` | Unit tests on made-up stories (`npm test`). |
 | `scripts/run-golden-set.js` | Runs the checker over the golden-set CSV, 3 runs per story, and checks the flags are identical across runs. Only the dev split runs by default. It refuses any run that would include a row whose split is not `dev` (`--split sealed`, `--split holdout`, `--split all` or any other name) unless `--allow-sealed` is given, and it flags Dalpiaz stories found outside the dev split. It never writes labels. |
@@ -107,7 +95,7 @@ Rovo chat (on a Jira issue)
 npm install
 npm test
 forge deploy
-forge install --upgrade   # once per site, because the app now also asks for the Confluence read scopes
+forge install --upgrade   # once, because the app now asks for the read:jira-work and storage:app scopes
 ```
 
 Then open a Jira story, open Rovo chat, pick the Story Quality Checker agent and ask it to check the story.
@@ -118,17 +106,10 @@ To run the golden set (kept outside this repository):
 node scripts/run-golden-set.js "path/to/golden-set.csv" --split dev --runs 3 --out eval-results/dev.csv
 ```
 
-To run the no-DoR equality test on the dev stories:
-
-```
-node scripts/dor-equality.js "path/to/dev stories.csv"
-```
-
 Held-out stories (any split other than `dev`) run only once, on the agreed sealed run date, with `--allow-sealed`. Until then the script refuses them, whatever `--split` says.
 
 ## Not in this version yet
 
-- Free-text DoR lines (for example "UI stories link their design") are listed as not checked; an LLM check for them is not built.
 - The "post clarifying questions" action with edit and confirm (week 2).
 - AC-UNTESTABLE stays a fixed phrase list for the hackathon (decided 25 Nov), so it is stable across runs and needs no LLM credits.
 
