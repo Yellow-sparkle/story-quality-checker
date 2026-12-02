@@ -5,7 +5,8 @@
  *   1. reads the issue as the invoking user (asUser), so it only sees what they can see
  *   2. turns the rich-text description and any "Acceptance criteria" field into plain text
  *   3. runs the layer 1 checks in code (src/checker)
- *   4. returns the ranked, capped flags for the agent to present
+ *   4. finds the story's parent epic, if any, and its summary (context only)
+ *   5. returns the ranked, capped flags for the agent to present
  *
  * The function never writes to Jira. Posting a comment is a separate action,
  * planned for week 2, and it will always need the author's confirmation.
@@ -46,6 +47,53 @@ function acceptanceCriteriaText(issue) {
 }
 
 /**
+ * The story's parent epic from the issue, as { key, summary }, or null.
+ * Team-managed and newer company-managed projects use the "parent" field, which
+ * already carries the epic's summary. Older company-managed projects keep the
+ * epic key in an "Epic Link" field; then the summary is read separately.
+ * Context only: the epic never adds or changes a flag.
+ */
+export function parentEpicFromIssue(issue) {
+  const names = (issue && issue.names) || {};
+  const fields = (issue && issue.fields) || {};
+  const parent = fields.parent;
+  if (parent && parent.key && parent.fields) {
+    const type = parent.fields.issuetype || {};
+    if (type.hierarchyLevel === 1 || /^epic$/i.test(String(type.name || '').trim())) {
+      return { key: parent.key, summary: String(parent.fields.summary || '').trim() };
+    }
+  }
+  const linkId = Object.keys(names).find((id) => /^epic\s*link$/i.test(String(names[id]).trim()));
+  const linked = linkId ? fields[linkId] : null;
+  if (typeof linked === 'string' && ISSUE_KEY.test(linked)) return { key: linked, summary: '' };
+  return null;
+}
+
+/** Read an epic's summary as the user, for the Epic Link case. Any failure gives ''. */
+async function readEpicSummary(key) {
+  try {
+    const res = await api.asUser().requestJira(route`/rest/api/3/issue/${key}?fields=summary`, {
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return '';
+    const json = await res.json();
+    return String((json.fields && json.fields.summary) || '').trim();
+  } catch (err) {
+    if (err && err.name === 'NEEDS_AUTHENTICATION_ERR') throw err;
+    return '';
+  }
+}
+
+/**
+ * The epic context line: "Checked in the context of epic SHOP-10: Checkout redesign".
+ * No epic, or an epic whose summary could not be read, gives null and prints nothing.
+ */
+export function epicLine(epic) {
+  if (!epic || !epic.key || !epic.summary) return null;
+  return `Checked in the context of epic ${epic.key}: ${epic.summary}`;
+}
+
+/**
  * The first line of the agent's reply, built in code so the count and its
  * grammar never vary: "1 flag found", "3 flags found", "8 flags found, the top 5 shown".
  */
@@ -73,8 +121,9 @@ export function displayLocation(location) {
   return String(location).replace(/^AC line (\d+)$/, 'Acceptance criteria line $1');
 }
 
-export function buildReplyText(summaryLine, shown, moreCount, notices) {
+export function buildReplyText(summaryLine, shown, moreCount, notices, contextLine = null) {
   const lines = [summaryLine];
+  if (contextLine) lines.push('', contextLine);
   shown.forEach((f) => {
     const sameAsQuote = f.triggerWord && f.triggerWord.trim() === String(f.quote).trim();
     const trigger = f.triggerWord && !sameAsQuote ? `, triggered by "${f.triggerWord}"` : '';
@@ -103,7 +152,7 @@ export function buildReplyText(summaryLine, shown, moreCount, notices) {
 }
 
 /** Turn the check result into a compact object the agent can present. */
-function toAgentResponse(issueKey, summary, result) {
+function toAgentResponse(issueKey, summary, result, epic = null) {
   const present = (f, i) => ({
     position: i + 1,
     rule: f.rule,
@@ -119,8 +168,9 @@ function toAgentResponse(issueKey, summary, result) {
   });
   const summaryLine = countLine(issueKey, result.totalFlags, result.flags.length);
   const flagsShown = result.flags.map(present);
+  const contextLine = epicLine(epic);
   return {
-    replyText: buildReplyText(summaryLine, flagsShown, result.moreFlags.length, result.notices),
+    replyText: buildReplyText(summaryLine, flagsShown, result.moreFlags.length, result.notices, contextLine),
     issueKey,
     summary,
     rulesVersion: result.rulesVersion,
@@ -133,6 +183,7 @@ function toAgentResponse(issueKey, summary, result) {
     moreFlagsLowerPriority: result.moreFlags.map((f, i) => present(f, i + result.flags.length)),
     moreFlagsCount: result.moreFlags.length,
     notices: result.notices,
+    parentEpic: contextLine ? epic : null,
     instructions: result.totalFlags === 0
       ? 'No flags. Your whole reply is replyText, copied exactly. Add nothing before or after it: no review, no gaps, no questions, no advice.'
       : `Your whole reply is replyText, copied exactly, keeping its bold and bullets. The only change you make: replace each "${QUESTION_PLACEHOLDER}" with one short question the author could ask the team about that flag's quote only. Add nothing else before, between or after: no review of your own, no extra gaps, no score, no rewrite.`,
@@ -180,6 +231,10 @@ export async function checkStoryAction(payload) {
 
   const result = checkStory({ summary, description, acceptanceCriteria });
 
+  // Parent epic, context only: it is printed in the reply and never touches the flags.
+  let epic = parentEpicFromIssue(issue);
+  if (epic && !epic.summary) epic = { ...epic, summary: await readEpicSummary(epic.key) };
+
   // Telemetry: counts and rule IDs only, never story text (PRD data requirements).
   console.log(JSON.stringify({
     event: 'check_completed',
@@ -190,9 +245,10 @@ export async function checkStoryAction(payload) {
     flagsShown: result.flags.length,
     rulesFired: [...result.flags, ...result.moreFlags].map((f) => f.rule),
     droppedQuotes: result.droppedQuotes.length,
+    hasParentEpic: Boolean(epicLine(epic)),
   }));
 
-  const agentResponse = toAgentResponse(issueKey, summary, result);
+  const agentResponse = toAgentResponse(issueKey, summary, result, epic);
   logRovoTestRecord(issueKey, agentResponse);
   return agentResponse;
 }

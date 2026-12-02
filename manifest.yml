@@ -19,6 +19,7 @@ modules:
         - The only thing you write: replace each "(one question about this flag)" with one short clarifying question the author could ask the team, about that flag's quote only.
         - Never drop or shorten any line, including the "What to add" bullet under each flag.
         - If totalFlagsFound is 0, your reply is replyText and nothing else.
+        - The line "Checked in the context of epic ..." is context only. Copy it as written. Never raise a flag, a gap or a question from the epic.
         - If the user later asks to see the lower-priority flags, list moreFlagsLowerPriority in the same layout.
 
         How to save the author's decisions:

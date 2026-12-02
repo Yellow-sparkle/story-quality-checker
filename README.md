@@ -26,6 +26,8 @@ Words in the "so that" clause are not checked, because that clause states the be
 
 Every rule is decided in code, so the same story gets the same flags in the same order on every run. Flags are ranked in a fixed order (AC-MISSING, AC-UNTESTABLE, GOAL-MISSING, EDGE-ACCESS, EDGE-STATE, VAGUE-WORD) and capped at five; the rest fold under "N more, lower priority". There is no score, grade or story generation.
 
+If the story has a parent epic, the reply names it under the count line: "Checked in the context of epic SHOP-10: Checkout redesign". The epic's summary is read as the user with the same `read:jira-work` scope. It is context only and never adds or changes a flag. A story with no parent epic gets no such line.
+
 Rovo's language model does two things only: it presents the flags in the order the code returned them, and it words one clarifying question per flag.
 
 ## How we measured it
