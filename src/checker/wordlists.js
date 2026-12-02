@@ -135,7 +135,6 @@ export const UNTESTABLE_PHRASES = [
 ];
 
 // Fixed priority order for ranking (draft, decided 22 Nov; review after the dev run).
-// DoR lines will slot in after GOAL-MISSING in layer 2.
 export const PRIORITY = [
   'AC-MISSING',
   'AC-UNTESTABLE',

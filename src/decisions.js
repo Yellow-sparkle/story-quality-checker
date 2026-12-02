@@ -11,8 +11,7 @@
  * No story text, quotes or user IDs are saved. The function never writes to Jira.
  */
 import { kvs } from '@forge/kvs';
-import { RULES_VERSION } from './checker/wordlists.js';
-import { FULL_PRIORITY as PRIORITY } from './checker/index.js';
+import { PRIORITY, RULES_VERSION } from './checker/wordlists.js';
 
 const ISSUE_KEY = /^[A-Z][A-Z0-9_]+-\d+$/;
 
