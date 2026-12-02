@@ -49,7 +49,7 @@ modules:
       name: Check story quality
       function: check-story-fn
       actionVerb: GET
-      description: Checks one Jira story for missing or untestable acceptance criteria, a missing "so that" goal, vague words, and state or access gaps, plus the lines of the team's Definition of Ready page in Confluence (label story-dor) when there is one. Returns up to five ranked flags with exact quotes and rule sources.
+      description: Checks one Jira story for missing or untestable acceptance criteria, a missing "so that" goal, vague words, state or access gaps, and the team's Definition of Ready page in Confluence (label story-dor). Returns up to five flags.
       inputs:
         issueKey:
           title: Issue key
