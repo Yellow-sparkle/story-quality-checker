@@ -6,7 +6,7 @@ Brindlecove Market is a made-up webshop used in the demo and the tests.
 
 Create a Confluence page in any space your team can read, paste the numbered list below into it, and add the label `story-dor` to the page.
 
-That's all. The next time someone checks a story, the reply starts using it and says "Using DoR: <page title>". There is nothing to configure in the app. If more than one page has the label, the most recently edited one is used and the reply names it. If no page has the label, or the person checking can't open it, the reply says "No DoR found, using universal checks."
+That's all. Confluence search can take about a minute to pick up a new page or label. The next time someone checks a story, the reply starts using it and says "Using DoR: <page title>". There is nothing to configure in the app. If more than one page has the label, the most recently edited one is used and the reply names it. If no page has the label, or the person checking can't open it, the reply says "No DoR found, using universal checks."
 
 ## Page title
 
