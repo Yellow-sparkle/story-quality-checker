@@ -105,6 +105,11 @@ To run the golden set (kept outside this repository):
 ```
 node scripts/run-golden-set.js "path/to/golden-set.csv" --split dev --runs 3 --out eval-results/dev.csv
 ```
+To score the dev split against Kate’s labels (3 runs per story, per rule):
+
+```
+node scripts/score-golden-set.js "path/to/golden-set.csv"
+```
 
 Held-out stories (any split other than `dev`) run only once, on the agreed sealed run date, with `--allow-sealed`. Until then the script refuses them, whatever `--split` says.
 
