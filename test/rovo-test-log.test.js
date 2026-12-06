@@ -32,8 +32,8 @@ test('Rovo test log records rule, order, quote, summaryLine and moreFlagsCount',
 import { buildReplyText, QUESTION_PLACEHOLDER } from '../src/index.js';
 
 test('Reply text for a clean story is the count line and the notices only', () => {
-  const text = buildReplyText('No layer 1 issues were found for SQCR-1.', [], 0, ['This story has no "As a ..., I want ..., so that ..." sentence, so the state and access questions were skipped.']);
-  assert.equal(text, 'No layer 1 issues were found for SQCR-1.\n\nThis story has no "As a ..., I want ..., so that ..." sentence, so the state and access questions were skipped.');
+  const text = buildReplyText('No flags were found for SQCR-1.', [], 0, ['This story has no "As a ..., I want ..., so that ..." sentence, so the state and access questions were skipped.']);
+  assert.equal(text, 'No flags were found for SQCR-1.\n\nThis story has no "As a ..., I want ..., so that ..." sentence, so the state and access questions were skipped.');
   assert.ok(!text.includes(QUESTION_PLACEHOLDER));
   assert.ok(!text.includes('Your reply'));
   assert.ok(!text.includes('**'));

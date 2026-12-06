@@ -4,7 +4,7 @@
  * The Rovo agent calls this action with a Jira issue key. The function:
  *   1. reads the issue as the invoking user (asUser), so it only sees what they can see
  *   2. turns the rich-text description and any "Acceptance criteria" field into plain text
- *   3. runs the layer 1 checks in code (src/checker)
+ *   3. runs the checks in code (src/checker)
  *   4. finds the story's parent epic, if any, and its summary (context only)
  *   5. returns the ranked, capped flags for the agent to present
  *
@@ -98,7 +98,7 @@ export function epicLine(epic) {
  * grammar never vary: "1 flag found", "3 flags found", "8 flags found, the top 5 shown".
  */
 export function countLine(issueKey, total, shown) {
-  if (total === 0) return `No layer 1 issues were found for ${issueKey}.`;
+  if (total === 0) return `No flags were found for ${issueKey}.`;
   const noun = total === 1 ? 'flag' : 'flags';
   const tail = shown < total ? `, the top ${shown} shown` : '';
   return `${issueKey}: ${total} ${noun} found${tail}.`;

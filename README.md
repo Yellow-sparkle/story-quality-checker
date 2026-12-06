@@ -11,7 +11,73 @@ A Rovo agent for Jira, built on Atlassian Forge, that reviews a user story befor
 
 Built for Atlassian Codegeist 2026, category Apps for Software Teams.
 
-## What it checks (layer 1, rules 0.5.5)
+## Setup and install instructions for judges
+
+You need a Jira Cloud site where **Rovo** is available, and you need to be a site admin to install apps. The agent runs inside Rovo, so on a site without Rovo the app installs but there is no agent to talk to.
+
+### 1. Switch Rovo on first
+
+Switch Rovo on for the site **before** you install the app. In Jira, check that Rovo (or Chat) appears in the navigation. If it doesn't, a site or organization admin can switch Rovo on in Atlassian Administration (admin.atlassian.com), then reload Jira.
+
+The order matters because of an open Atlassian bug, [ROVO-1239](https://jira.atlassian.com/browse/ROVO-1239): if an app is installed before Rovo is on, its agent may not show up.
+
+### 2. Install from the installation link
+
+Open the installation link from our Devpost submission, pick your site and **Jira**, and accept. The permissions screen lists three permissions:
+
+| Permission on the screen | Scope | Why the app needs it |
+| --- | --- | --- |
+| View Jira issue data | `read:jira-work` | Reads the one story you ask it to check (title, description, acceptance criteria and the parent epic's summary), as you, so it only sees what you can see. |
+| Create and manage issues | `write:jira-work` | Used for one thing only: posting a clarifying comment on the story, after you have seen a preview of the exact text and replied "post it". |
+| App Storage scope | `storage:app` | Saves your answer to each flag (issue key, flag number, rule, answer). No story text and no user IDs are stored. |
+
+**If the agent is missing after install** (see step 4): uninstall the app (Jira settings > Apps > Manage apps, or admin.atlassian.com > Connected apps), make sure Rovo is on, then install again from the same link. This is the workaround for ROVO-1239. If it still doesn't appear, open an issue in this repository.
+
+### 3. Create a sample epic with a child story
+
+The reply names the story's parent epic, so create one story under an epic:
+
+1. In a Jira project, create an **Epic** called `Order management`.
+2. Create a **Story** called `Cancel an order`, and set its **Parent** to that epic. (Older company-managed projects use the **Epic Link** field instead; both work.)
+3. Put this in the story's description:
+
+   ```
+   As a customer, I want to cancel my order quickly, so that I don't pay for things I no longer need.
+
+   Acceptance criteria
+   1. Cancelling works as expected.
+   2. The customer gets a confirmation email.
+   ```
+
+   If your project has a field named "Acceptance criteria", you can put the two criteria there instead.
+
+### 4. Run a check
+
+1. Open the story.
+2. Open Rovo, go to **Agents** and pick **Story Quality Checker**.
+3. Click the starter **Check this story before refinement** (or type "check" and the story's key, for example "check SHOP-142").
+
+With rules 0.5.5 the reply for the sample story starts with the flag count and the line `Checked in the context of epic <KEY>: Order management`, then shows 3 flags:
+
+1. Acceptance criterion has no observable outcome: "Cancelling works as expected."
+2. Reverse step or in-flight records not covered: "cancel my order quickly"
+3. Vague word without a measure: "cancel my order quickly" (the word "quickly")
+
+Each flag has the exact quote, why it matters, one question for the team and what to add. A story with no parent epic simply has no epic line.
+
+### 5. Answer the flags
+
+Reply in one line with the flag number and your answer, for example:
+
+```
+1 fix, 2 input, 3 not an issue
+```
+
+`fix` = I'll fix it, `input` = I need input, `not an issue` = Not an issue. The agent saves each answer.
+
+Then you can ask it to **draft a comment**. It drafts questions to the team from the flags you marked "input", shows a preview, and posts the comment on the story only after you reply **post it** and confirm Rovo's own confirm card. Nothing is written to Jira before that.
+
+## What it checks (rules 0.5.5)
 
 | Rule | Fires when | Source |
 | --- | --- | --- |

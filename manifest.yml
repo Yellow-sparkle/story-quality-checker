@@ -59,7 +59,7 @@ modules:
         - post-clarifying-comment
         - get-decisions
 
-  # The Rovo action: reads one Jira issue and runs the layer 1 checks in code.
+  # The Rovo action: reads one Jira issue and runs the checks in code.
   action:
     - key: check-story
       name: Check story quality

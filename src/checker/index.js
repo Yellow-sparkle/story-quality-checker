@@ -1,5 +1,5 @@
 /**
- * Story Quality Checker: runs the layer 1 rules on one story and returns the
+ * Story Quality Checker: runs the rules on one story and returns the
  * ranked, capped list of flags.
  *
  * Pipeline (PRD "AI MVP", steps 2, 3 and 5):
@@ -31,7 +31,7 @@ export function normalise(text) {
 }
 
 /**
- * Run all layer 1 checks on a story.
+ * Run all checks on a story.
  * @param {object} input { summary, description, acceptanceCriteria } as plain text.
  * @param {object} [options] { maxShown: number }
  * @returns {object} Check result.
