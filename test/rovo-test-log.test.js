@@ -55,7 +55,7 @@ test('Reply text keeps flag order, exact quotes, trigger word and "N more"', () 
   assert.ok(text.includes('"q2" in I want clause\n'));
   assert.equal(text.split(QUESTION_PLACEHOLDER).length - 1, 2);
   assert.ok(text.includes('6 more, lower priority. Ask to see them.'));
-  assert.ok(!text.includes('w1') && !text.includes('w2'));
+  assert.ok(text.includes('_w1_') && text.includes('_w2_'));
   assert.ok(text.includes('Flags marked "I need input" go into a drafted comment you can edit before posting.\n6 more, lower priority. Ask to see them.'));
   assert.ok(text.includes('**Your reply**\nType one line: the flag number, then your answer.\n`Reply: 1 fix, 2 input`'));
   assert.ok(text.includes("- fix = I'll fix it\n- input = I need input\n- not an issue = Not an issue"));

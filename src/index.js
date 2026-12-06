@@ -171,6 +171,7 @@ export function buildReplyText(summaryLine, shown, moreCount, notices, contextLi
     lines.push('');
     lines.push(`**${f.position}. ${f.ruleName}**`);
     lines.push(`"${f.quote}" in ${displayLocation(f.location)}${trigger}`);
+    lines.push(`_${f.whyItMatters}_`);
     lines.push('');
     lines.push('**Question for the team**');
     lines.push(`- ${QUESTION_PLACEHOLDER}`);
