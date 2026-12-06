@@ -1,5 +1,5 @@
 /**
- * Layer 1 rules. Every rule here is decided in code, so the same story always
+ * The checker rules. Every rule here is decided in code, so the same story always
  * gets the same flags in the same order (PRD F1.6 and guardrail 2).
  *
  * A flag looks like:
