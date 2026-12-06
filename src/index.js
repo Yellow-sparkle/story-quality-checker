@@ -126,11 +126,15 @@ export function fixedQuestion(f) {
       return 'What reason or outcome should the "so that ..." part of this story state?';
     case 'AC-MISSING':
       return 'What should the user see or the system do in the success case, and in at least one error case?';
-    case 'AC-UNTESTABLE':
-      return word ? `What would a tester see or measure to know that "${word}" is met?` : null;
+    case 'AC-UNTESTABLE': {
+      // Quote the whole criterion: the vague part ("handled properly") is often
+      // wider than the trigger word ("are handled").
+      const line = f.quote ? String(f.quote).trim() : '';
+      return line ? `What would a tester see or measure to know that "${line}" is met?` : null;
+    }
     case 'VAGUE-WORD':
       return word
-        ? `What does "${word}" mean here, as a number and unit or a concrete behaviour? If the acceptance criteria already say, which line?`
+        ? `What does "${word}" mean here, in a way a tester could check? If the acceptance criteria already say, which line?`
         : null;
     default:
       return null;
