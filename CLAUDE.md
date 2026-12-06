@@ -14,7 +14,7 @@ Forge app for Atlassian Codegeist 2026 (Apps for Software Teams, Best Agents bon
 - Never run held-out/sealed splits or pass --allow-sealed without Kate's explicit OK. Never open the "15-key" file.
 - Rules are frozen at 0.5.5 (src/checker/wordlists.js) until the fresh held-out set is run. No word list or rule changes without Kate's OK.
 - Review, never write: no story rewrites, no generated acceptance criteria, no scores or grades, max 5 flags, each with an exact quote.
-- Jira access stays read-only (read:jira-work, storage:app). Never store story text or user IDs.
+- Jira scopes stay read:jira-work, write:jira-work and storage:app. The only Jira write is the clarifying comment, posted after a preview and the author's "post it" (src/comment.js). Never store story text or user IDs.
 - Forge action descriptions must stay under 255 characters.
 - Test stories use made-up products only (Tobbergate Home, Strydeloft, Varrowmere Bank). Never UBS content.
 - The golden set lives outside this repo; eval-results/ is gitignored. Commit neither.
