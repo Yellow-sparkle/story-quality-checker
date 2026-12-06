@@ -105,3 +105,33 @@ test('Every short reply word maps to a saved decision', () => {
   assert.equal(normaliseDecision('input'), 'need-input');
   assert.equal(normaliseDecision('not an issue'), 'not-an-issue');
 });
+
+import { fixedQuestion } from '../src/index.js';
+
+test('Fixed questions exist for the four graded rules and use only the trigger word', () => {
+  assert.match(fixedQuestion({ rule: 'GOAL-MISSING' }), /"so that \.\.\."/);
+  assert.match(fixedQuestion({ rule: 'AC-MISSING' }), /success case/);
+  assert.equal(
+    fixedQuestion({ rule: 'AC-UNTESTABLE', triggerWord: 'understands' }),
+    'What would a tester see or measure to know that "understands" is met?',
+  );
+  assert.match(fixedQuestion({ rule: 'VAGUE-WORD', triggerWord: 'flexible' }), /"flexible" mean here/);
+});
+
+test('Fixed questions never invent: no trigger word, or an edge-case rule, gives null', () => {
+  assert.equal(fixedQuestion({ rule: 'AC-UNTESTABLE' }), null);
+  assert.equal(fixedQuestion({ rule: 'VAGUE-WORD', triggerWord: ' ' }), null);
+  assert.equal(fixedQuestion({ rule: 'EDGE-STATE', triggerWord: 'cancel' }), null);
+  assert.equal(fixedQuestion({ rule: 'EDGE-ACCESS', triggerWord: 'delete' }), null);
+  assert.equal(fixedQuestion(null), null);
+});
+
+test('Reply text uses the fixed question where there is one and the placeholder otherwise', () => {
+  const shown = [
+    { position: 1, rule: 'AC-UNTESTABLE', ruleName: 'A', quote: 'The courier understands the instructions.', location: 'AC line 4', triggerWord: 'understands', whyItMatters: 'w', suggestion: 's' },
+    { position: 2, rule: 'EDGE-STATE', ruleName: 'B', quote: 'cancel an order', location: 'I want clause', triggerWord: 'cancel', whyItMatters: 'w', suggestion: 's' },
+  ];
+  const text = buildReplyText('X: 2 flags found.', shown, 0, []);
+  assert.ok(text.includes('- What would a tester see or measure to know that "understands" is met?'));
+  assert.equal(text.split(QUESTION_PLACEHOLDER).length - 1, 1);
+});

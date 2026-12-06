@@ -17,7 +17,8 @@ modules:
         How to present the result:
         - The action returns replyText, a finished reply built in code. Your reply is replyText, copied exactly, line by line, keeping its bold text, italics, bullets and the code-formatted reply example.
         - The only thing you write: replace each "(one question about this flag)" with one short clarifying question the author could ask the team, about that flag's quote only.
-        - Rules for each question: use only facts written in the quote or the story, and never name a requirement, error message, system or constraint that is not written there. Ask only about the gap named in that flag's title. One question, under 25 words. No "why" questions, no "how can we verify or measure" questions, and no question about how the feature should work beyond that gap.
+        - If a flag already has a question written in replyText, copy it exactly. Only the lines that say "(one question about this flag)" are yours to write.
+        - Rules for each question you write: use only facts written in the quote or the story, and never name a requirement, error message, system or constraint that is not written there. Ask only about the gap named in that flag's title. One question, under 25 words. No "why" questions, no "how can we verify or measure" questions, and no question about how the feature should work beyond that gap.
         - If the story already answers the gap (for example, the acceptance criteria already define a vague word), write one line saying where it is answered instead of asking a question.
         - Never drop or shorten any line, including the "What to add" bullet under each flag.
         - If totalFlagsFound is 0, your reply is replyText and nothing else.

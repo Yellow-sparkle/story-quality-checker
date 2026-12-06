@@ -113,6 +113,31 @@ export function countLine(issueKey, total, shown) {
 export const QUESTION_PLACEHOLDER = '(one question about this flag)';
 
 /**
+ * Questions the code writes itself, for the rules where Kate's grading of 20
+ * Rovo questions (6 Dec) found invented facts or off-topic wording: no goal,
+ * no acceptance criteria, untestable criteria and vague words. Each uses only
+ * the flag's own trigger word and adds no requirement of its own. Other rules
+ * (the edge-case ones) return null and Rovo words them.
+ */
+export function fixedQuestion(f) {
+  const word = f && f.triggerWord ? String(f.triggerWord).trim() : '';
+  switch (f && f.rule) {
+    case 'GOAL-MISSING':
+      return 'What reason or outcome should the "so that ..." part of this story state?';
+    case 'AC-MISSING':
+      return 'What should the user see or the system do in the success case, and in at least one error case?';
+    case 'AC-UNTESTABLE':
+      return word ? `What would a tester see or measure to know that "${word}" is met?` : null;
+    case 'VAGUE-WORD':
+      return word
+        ? `What does "${word}" mean here, as a number and unit or a concrete behaviour? If the acceptance criteria already say, which line?`
+        : null;
+    default:
+      return null;
+  }
+}
+
+/**
  * The location as the reader sees it. The rules and the scorer keep the short
  * form "AC line 3"; only the reply spells it out as "Acceptance criteria line 3"
  * (Canva design "SQCR-12 flag reply v2"). Other locations pass through unchanged.
@@ -174,7 +199,7 @@ export function buildReplyText(summaryLine, shown, moreCount, notices, contextLi
     lines.push(`_${f.whyItMatters}_`);
     lines.push('');
     lines.push('**Question for the team**');
-    lines.push(`- ${QUESTION_PLACEHOLDER}`);
+    lines.push(`- ${fixedQuestion(f) || QUESTION_PLACEHOLDER}`);
     lines.push('');
     lines.push('**What to add**');
     lines.push(`- ${f.suggestion}`);
@@ -237,7 +262,7 @@ function toAgentResponse(issueKey, summary, result, epic = null) {
     parentEpic: contextLine ? epic : null,
     instructions: result.totalFlags === 0
       ? 'No flags. Your whole reply is replyText, copied exactly. Add nothing before or after it: no review, no gaps, no questions, no advice.'
-      : `Your whole reply is replyText, copied exactly, keeping its bold, italics, bullets and the code-formatted reply example. The only change you make: replace each "${QUESTION_PLACEHOLDER}" with one short question the author could ask the team about that flag's quote only. Add nothing else before, between or after: no review of your own, no extra gaps, no score, no rewrite.`,
+      : `Your whole reply is replyText, copied exactly, keeping its bold, italics, bullets and the code-formatted reply example. Questions already written in replyText are copied as they are. The only change you make: replace each "${QUESTION_PLACEHOLDER}", if any, with one short question the author could ask the team about that flag's quote only. Add nothing else before, between or after: no review of your own, no extra gaps, no score, no rewrite.`,
   };
 }
 
