@@ -4,7 +4,7 @@ import { normaliseDecision, decisionKey, buildDecisionRecord, saveDecision } fro
 
 function fakeStore() {
   const saved = new Map();
-  return { saved, async set(key, value) { saved.set(key, value); } };
+  return { saved, async set(key, value) { saved.set(key, value); }, async get(key) { return saved.get(key); } };
 }
 
 test('The three answers in the reply map to decision IDs', () => {
@@ -90,4 +90,34 @@ test('The log line carries issue key, rule, flag number and answer, and nothing 
   assert.deepEqual(Object.keys(decisionLogFields(rec)).sort(), ['decision', 'flag', 'issueKey', 'rule', 'rulesVersion']);
   assert.equal(decisionLogFields(rec).flag, 2);
   assert.equal(decisionLogFields({ ...rec, flag: undefined }).flag, null);
+});
+
+import { getDecisions, readDecisions } from '../src/decisions.js';
+
+test('get-decisions lists the flags saved as "I need input", in flag order, and nothing else', async () => {
+  const store = fakeStore();
+  await saveDecision({ issueKey: 'SQCR-12', rule: 'GOAL-MISSING', flag: 3, decision: 'input' }, store);
+  await saveDecision({ issueKey: 'SQCR-12', rule: 'AC-UNTESTABLE', flag: 2, decision: 'input' }, store);
+  await saveDecision({ issueKey: 'SQCR-12', rule: 'AC-UNTESTABLE', flag: 1, decision: 'fix' }, store);
+  await saveDecision({ issueKey: 'SQCR-99', rule: 'VAGUE-WORD', flag: 1, decision: 'input' }, store);
+  const out = await getDecisions({ issueKey: 'sqcr-12' }, store);
+  assert.deepEqual(out.needInput, [{ flag: 2, rule: 'AC-UNTESTABLE' }, { flag: 3, rule: 'GOAL-MISSING' }]);
+  assert.match(out.message, /flag 2 \(AC-UNTESTABLE\), flag 3 \(GOAL-MISSING\)/);
+  assert.equal((await readDecisions('SQCR-12', store)).length, 3);
+});
+
+test('get-decisions with nothing saved says not to draft; it writes nothing', async () => {
+  const store = fakeStore();
+  const out = await getDecisions({ issueKey: 'SQCR-12' }, store);
+  assert.deepEqual(out.needInput, []);
+  assert.match(out.message, /Do not draft/);
+  assert.equal(store.saved.size, 0);
+  assert.equal((await getDecisions({ issueKey: 'nope' }, store)).error, 'NO_ISSUE_KEY');
+});
+
+test('An older per-rule entry still counts, with no flag number', async () => {
+  const store = fakeStore();
+  await saveDecision({ issueKey: 'SQCR-12', rule: 'EDGE-STATE', decision: 'input' }, store);
+  const out = await getDecisions({ issueKey: 'SQCR-12' }, store);
+  assert.deepEqual(out.needInput, [{ flag: null, rule: 'EDGE-STATE' }]);
 });
