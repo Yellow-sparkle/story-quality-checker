@@ -77,13 +77,30 @@ Rovo chat (on a Jira issue)
    -> action "record-decision" (Forge function, src/decisions.js)
            -> saves the author's answer per flag in app storage:
               "I'll fix it", "I need input" or "Not an issue"
+   -> on request, agent drafts a comment from the "I need input" flags; the author edits it
+   -> action "preview-clarifying-comment" (src/comment.js, read-only)
+           -> checks the draft, returns the exact text and a confirm code
+   -> author replies "post it"; Rovo shows its own confirm card
+   -> action "post-clarifying-comment" (src/comment.js)
+           -> posts that exact text as a Jira comment, as the user
 ```
+
+### The clarifying comment: nothing posts on its own
+
+Three locks, all in place before anything reaches Jira:
+
+1. **Preview first.** The post action needs the confirm code from the preview of that exact text and issue. If the text changes after the preview, it refuses, so the comment in Jira is always the text the author saw.
+2. **The author says "post it".** The post action gets the author's reply and refuses anything other than an explicit "post it".
+3. **Rovo's confirm card.** Posting is a write action, so Rovo asks the user to confirm before it runs.
+
+The preview also refuses a draft when no flag on the story is marked "I need input", or when the draft names a rule ID or the tool. Nothing is stored: the confirm code is a hash of the text. @mentions stay plain text for now: the author types the name, and it is not turned into a Jira mention.
 
 | Path | What it is |
 | --- | --- |
-| `manifest.yml` | Forge manifest: `rovo:agent`, two `action`s, `function`, scopes `read:jira-work` and `storage:app` |
+| `manifest.yml` | Forge manifest: `rovo:agent`, four `action`s, `function`, scopes `read:jira-work`, `write:jira-work` (to post the confirmed comment) and `storage:app` |
 | `src/index.js` | The check-story action handler. Reads the issue with `asUser()`, never writes to Jira. |
 | `src/decisions.js` | The record-decision action handler. Saves the author's answer to one flag in Forge storage (KVS), keyed by issue and rule: issue key, rule ID, decision, rules version and time. No story text, quotes or user IDs are saved. A new answer for the same flag replaces the old one. |
+| `src/comment.js` | The preview-clarifying-comment and post-clarifying-comment action handlers. Posts one comment as the user, only after a matching preview and the author's "post it". Stores nothing. |
 | `src/checker/` | Parser, rules, word lists and rule catalog. Plain JavaScript, no Forge dependency, so it can be tested offline. |
 | `test/` | Unit tests on made-up stories (`npm test`). |
 | `scripts/run-golden-set.js` | Runs the checker over the golden-set CSV, 3 runs per story, and checks the flags are identical across runs. Only the dev split runs by default. It refuses any run that would include a row whose split is not `dev` (`--split sealed`, `--split holdout`, `--split all` or any other name) unless `--allow-sealed` is given, and it flags Dalpiaz stories found outside the dev split. It never writes labels. |
@@ -95,7 +112,7 @@ Rovo chat (on a Jira issue)
 npm install
 npm test
 forge deploy
-forge install --upgrade   # once, because the app now asks for the read:jira-work and storage:app scopes
+forge install --upgrade   # once, because the app now asks for the write:jira-work scope (to post the confirmed comment)
 ```
 
 Then open a Jira story, open Rovo chat, pick the Story Quality Checker agent and ask it to check the story.
@@ -115,7 +132,7 @@ Held-out stories (any split other than `dev`) run only once, on the agreed seale
 
 ## Not in this version yet
 
-- The "post clarifying questions" action with edit and confirm (week 2).
+- @mentions in the clarifying comment are plain text, not resolved to Jira users (that needs another scope).
 - AC-UNTESTABLE stays a fixed phrase list for the hackathon (decided 25 Nov), so it is stable across runs and needs no LLM credits.
 
 ## Credits and sources

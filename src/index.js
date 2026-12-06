@@ -8,8 +8,8 @@
  *   4. finds the story's parent epic, if any, and its summary (context only)
  *   5. returns the ranked, capped flags for the agent to present
  *
- * The function never writes to Jira. Posting a comment is a separate action,
- * planned for week 2, and it will always need the author's confirmation.
+ * The function never writes to Jira. Posting a comment is a separate action
+ * (src/comment.js) that always needs a preview and the author's "post it".
  */
 import api, { route } from '@forge/api';
 import { adfToText } from './checker/adf.js';
