@@ -90,8 +90,10 @@ export async function saveDecision(payload, store) {
   if (built.error) return built;
   const { record } = built;
   await store.set(decisionKey(record.issueKey, record.rule, record.flag), record);
-  // Telemetry: rule and decision only, never story text.
-  console.log(JSON.stringify({ event: 'decision_recorded', rule: record.rule, decision: record.decision, rulesVersion: record.rulesVersion }));
+  // Telemetry: issue key, rule, flag number and decision only, never story text or user IDs.
+  console.log(JSON.stringify({
+    event: 'decision_recorded', issueKey: record.issueKey, rule: record.rule, flag: record.flag || null, decision: record.decision, rulesVersion: record.rulesVersion,
+  }));
   return {
     saved: true,
     ...record,

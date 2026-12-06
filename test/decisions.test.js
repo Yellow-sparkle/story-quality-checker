@@ -80,3 +80,20 @@ test('The flag number is read from "2", 2 and "flag 2"; bad numbers are refused'
   assert.equal(out.error, 'UNKNOWN_FLAG');
   assert.equal(store.saved.size, 0);
 });
+
+test('The save log line names the issue, rule and flag, never story text', async () => {
+  const original = console.log;
+  const lines = [];
+  console.log = (line) => { lines.push(line); };
+  try {
+    await saveDecision({ issueKey: 'SQCR-12', rule: 'AC-UNTESTABLE', flag: 2, decision: 'I need input' }, fakeStore());
+  } finally { console.log = original; }
+  assert.equal(lines.length, 1);
+  const event = JSON.parse(lines[0]);
+  assert.equal(event.event, 'decision_recorded');
+  assert.equal(event.issueKey, 'SQCR-12');
+  assert.equal(event.rule, 'AC-UNTESTABLE');
+  assert.equal(event.flag, 2);
+  assert.equal(event.decision, 'need-input');
+  assert.deepEqual(Object.keys(event).sort(), ['decision', 'event', 'flag', 'issueKey', 'rule', 'rulesVersion']);
+});

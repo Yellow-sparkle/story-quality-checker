@@ -221,3 +221,25 @@ test('"I need input" on one of two same-rule flags still counts for the preview'
   const out = await previewComment({ issueKey: KEY, commentText: DRAFT }, store);
   assert.deepEqual(out.needInputRules, ['VAGUE-WORD']);
 });
+
+/** Run fn and return the JSON events it logged with console.log. */
+async function loggedEvents(fn) {
+  const original = console.log;
+  const lines = [];
+  console.log = (line) => { lines.push(line); };
+  try { await fn(); } finally { console.log = original; }
+  return lines.map((line) => { try { return JSON.parse(line); } catch { return null; } }).filter(Boolean);
+}
+
+test('Every preview call leaves a log line, refusals included, with no draft text', async () => {
+  const store = fakeStore();
+  const refused = await loggedEvents(() => previewComment({ issueKey: KEY, commentText: DRAFT }, store));
+  assert.deepEqual(refused, [{ event: 'draft_refused', issueKey: KEY, reason: 'NO_NEED_INPUT_FLAGS' }]);
+
+  await saveDecision({ issueKey: KEY, rule: 'AC-UNTESTABLE', flag: 2, decision: 'I need input' }, store);
+  const previewed = await loggedEvents(() => previewComment({ issueKey: KEY, commentText: DRAFT }, store));
+  assert.equal(previewed.length, 1);
+  assert.equal(previewed[0].event, 'draft_previewed');
+  assert.equal(previewed[0].issueKey, KEY);
+  assert.ok(!JSON.stringify(previewed).includes('rebook'), 'draft text must not be logged');
+});

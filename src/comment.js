@@ -109,17 +109,22 @@ export async function needInputRules(issueKey, store) {
  */
 export async function previewComment(payload, store) {
   const draft = checkDraft(payload);
-  if (draft.error) return draft;
+  if (draft.error) {
+    // Log refusals too, so the logs show every call. Error code only, never the draft text.
+    console.log(JSON.stringify({ event: 'draft_refused', reason: draft.error }));
+    return draft;
+  }
   const { issueKey, text } = draft;
   const rules = await needInputRules(issueKey, store);
   if (rules.length === 0) {
+    console.log(JSON.stringify({ event: 'draft_refused', issueKey, reason: 'NO_NEED_INPUT_FLAGS' }));
     return {
       error: 'NO_NEED_INPUT_FLAGS',
       message: `No flag on ${issueKey} is marked "I need input", so there is nothing to ask. The author picks the flags first.`,
     };
   }
   const confirmCode = confirmCodeFor(issueKey, text);
-  console.log(JSON.stringify({ event: 'draft_previewed', needInputCount: rules.length, lines: text.split('\n').length }));
+  console.log(JSON.stringify({ event: 'draft_previewed', issueKey, needInputCount: rules.length, lines: text.split('\n').length }));
   return {
     issueKey,
     previewText: text,
