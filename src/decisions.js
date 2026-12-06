@@ -80,6 +80,11 @@ export function buildDecisionRecord(payload, now = new Date()) {
   };
 }
 
+/** What the saved-answer log line carries: issue key, rule, flag number, answer, rules version. Never story text or user IDs. */
+export function decisionLogFields(record) {
+  return { issueKey: record.issueKey, rule: record.rule, flag: record.flag || null, decision: record.decision, rulesVersion: record.rulesVersion };
+}
+
 /**
  * Save one decision. Takes the store as an argument so tests can pass a fake one.
  * @param {object} payload Action inputs: issueKey, rule, decision.
@@ -90,8 +95,8 @@ export async function saveDecision(payload, store) {
   if (built.error) return built;
   const { record } = built;
   await store.set(decisionKey(record.issueKey, record.rule, record.flag), record);
-  // Telemetry: rule and decision only, never story text.
-  console.log(JSON.stringify({ event: 'decision_recorded', rule: record.rule, decision: record.decision, rulesVersion: record.rulesVersion }));
+  // Telemetry: issue key, rule, flag number and decision, never story text or user IDs.
+  console.log(JSON.stringify({ event: 'decision_recorded', ...decisionLogFields(record) }));
   return {
     saved: true,
     ...record,

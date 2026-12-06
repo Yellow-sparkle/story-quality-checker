@@ -80,3 +80,14 @@ test('The flag number is read from "2", 2 and "flag 2"; bad numbers are refused'
   assert.equal(out.error, 'UNKNOWN_FLAG');
   assert.equal(store.saved.size, 0);
 });
+
+import { decisionLogFields } from '../src/decisions.js';
+
+test('The log line carries issue key, rule, flag number and answer, and nothing else', async () => {
+  const store = fakeStore();
+  await saveDecision({ issueKey: 'SQCR-12', rule: 'AC-UNTESTABLE', flag: 2, decision: 'input' }, store);
+  const rec = store.saved.get(decisionKey('SQCR-12', 'AC-UNTESTABLE', 2));
+  assert.deepEqual(Object.keys(decisionLogFields(rec)).sort(), ['decision', 'flag', 'issueKey', 'rule', 'rulesVersion']);
+  assert.equal(decisionLogFields(rec).flag, 2);
+  assert.equal(decisionLogFields({ ...rec, flag: undefined }).flag, null);
+});
