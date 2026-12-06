@@ -39,6 +39,6 @@ test('The context line sits under the count line and adds no flag', () => {
   const flag = { position: 1, ruleName: 'A', quote: 'q', location: 'AC line 1', triggerWord: null, whyItMatters: 'w', suggestion: 's' };
   const without = buildReplyText('SHOP-1: 1 flag found.', [flag], 0, []);
   const withEpic = buildReplyText('SHOP-1: 1 flag found.', [flag], 0, [], epicLine({ key: 'SHOP-10', summary: 'Checkout redesign' }));
-  assert.ok(withEpic.startsWith('SHOP-1: 1 flag found.\n\nChecked in the context of epic SHOP-10: Checkout redesign\n\n**1. A**'));
+  assert.ok(withEpic.startsWith('**SHOP-1: 1 flag found.**\n\nChecked in the context of epic SHOP-10: Checkout redesign\n\n**1. A**'));
   assert.equal(withEpic.replace('\n\nChecked in the context of epic SHOP-10: Checkout redesign', ''), without);
 });
