@@ -112,14 +112,15 @@ test('Fixed questions exist for the four graded rules and use only the trigger w
   assert.match(fixedQuestion({ rule: 'GOAL-MISSING' }), /"so that \.\.\."/);
   assert.match(fixedQuestion({ rule: 'AC-MISSING' }), /success case/);
   assert.equal(
-    fixedQuestion({ rule: 'AC-UNTESTABLE', triggerWord: 'understands' }),
-    'What would a tester see or measure to know that "understands" is met?',
+    fixedQuestion({ rule: 'AC-UNTESTABLE', triggerWord: 'are handled', quote: 'Cancelled cards are handled properly.' }),
+    'What would a tester see or measure to know that "Cancelled cards are handled properly." is met?',
   );
-  assert.match(fixedQuestion({ rule: 'VAGUE-WORD', triggerWord: 'flexible' }), /"flexible" mean here/);
+  assert.match(fixedQuestion({ rule: 'VAGUE-WORD', triggerWord: 'flexible' }), /"flexible" mean here, in a way a tester could check/);
 });
 
 test('Fixed questions never invent: no trigger word, or an edge-case rule, gives null', () => {
   assert.equal(fixedQuestion({ rule: 'AC-UNTESTABLE' }), null);
+  assert.equal(fixedQuestion({ rule: 'AC-UNTESTABLE', triggerWord: 'understands', quote: '  ' }), null);
   assert.equal(fixedQuestion({ rule: 'VAGUE-WORD', triggerWord: ' ' }), null);
   assert.equal(fixedQuestion({ rule: 'EDGE-STATE', triggerWord: 'cancel' }), null);
   assert.equal(fixedQuestion({ rule: 'EDGE-ACCESS', triggerWord: 'delete' }), null);
@@ -132,6 +133,6 @@ test('Reply text uses the fixed question where there is one and the placeholder 
     { position: 2, rule: 'EDGE-STATE', ruleName: 'B', quote: 'cancel an order', location: 'I want clause', triggerWord: 'cancel', whyItMatters: 'w', suggestion: 's' },
   ];
   const text = buildReplyText('X: 2 flags found.', shown, 0, []);
-  assert.ok(text.includes('- What would a tester see or measure to know that "understands" is met?'));
+  assert.ok(text.includes('- What would a tester see or measure to know that "The courier understands the instructions." is met?'));
   assert.equal(text.split(QUESTION_PLACEHOLDER).length - 1, 1);
 });
