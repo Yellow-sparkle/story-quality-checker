@@ -99,7 +99,7 @@ The preview also refuses a draft when no flag on the story is marked "I need inp
 | --- | --- |
 | `manifest.yml` | Forge manifest: `rovo:agent`, four `action`s, `function`, scopes `read:jira-work`, `write:jira-work` (to post the confirmed comment) and `storage:app` |
 | `src/index.js` | The check-story action handler. Reads the issue with `asUser()`, never writes to Jira. |
-| `src/decisions.js` | The record-decision action handler. Saves the author's answer to one flag in Forge storage (KVS), keyed by issue and rule: issue key, rule ID, decision, rules version and time. No story text, quotes or user IDs are saved. A new answer for the same flag replaces the old one. |
+| `src/decisions.js` | The record-decision action handler. Saves the author's answer to one flag in Forge storage (KVS), keyed by issue, rule and flag number: issue key, rule ID, flag number, decision, rules version and time. No story text, quotes or user IDs are saved. A new answer for the same flag replaces the old one. |
 | `src/comment.js` | The preview-clarifying-comment and post-clarifying-comment action handlers. Posts one comment as the user, only after a matching preview and the author's "post it". Stores nothing. |
 | `src/checker/` | Parser, rules, word lists and rule catalog. Plain JavaScript, no Forge dependency, so it can be tested offline. |
 | `test/` | Unit tests on made-up stories (`npm test`). |
