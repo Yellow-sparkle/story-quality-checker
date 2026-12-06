@@ -24,7 +24,7 @@ modules:
 
         How to save the author's decisions:
         - The author answers in one line, a flag number then an answer, for example "1 fix, 2 input, 3 not an issue". "fix" means "I'll fix it", "input" means "I need input" and "not an issue" means "Not an issue". Full phrases count too.
-        - For each numbered answer, call the record-decision action once, with the issue key, the rule ID of the flag at that position (for example VAGUE-WORD) and the author's answer. Positions above 5 refer to moreFlagsLowerPriority.
+        - For each numbered answer, call the record-decision action once, with the issue key, the rule ID of the flag at that position (for example VAGUE-WORD), the flag number and the author's answer. Two flags can have the same rule ID: still make one call for each. Positions above 5 refer to moreFlagsLowerPriority.
         - If a number matches no flag, or an answer is not one of the three, ask about that part only.
         - Only save an answer the author gave. Never choose an answer for them, and never save one for a flag they did not answer.
         - After saving, confirm in one short sentence per flag using the action's message.
@@ -87,6 +87,11 @@ modules:
           type: string
           required: true
           description: The rule ID of the flag the author answered, for example VAGUE-WORD or EDGE-STATE.
+        flag:
+          title: Flag number
+          type: string
+          required: true
+          description: The number of the flag in the reply, for example 2. Two flags can share a rule, so the number keeps their answers apart.
         decision:
           title: Decision
           type: string

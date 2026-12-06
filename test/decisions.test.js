@@ -48,3 +48,35 @@ test('The record carries the time of the decision', () => {
   const { record } = buildDecisionRecord({ issueKey: 'SHOP-1', rule: 'AC-MISSING', decision: 'fix' }, new Date('2026-12-01T09:00:00Z'));
   assert.equal(record.decidedAt, '2026-12-01T09:00:00.000Z');
 });
+
+import { normaliseFlag } from '../src/decisions.js';
+
+test('Two flags of the same rule keep their own answers', async () => {
+  const store = fakeStore();
+  await saveDecision({ issueKey: 'SQCR-12', rule: 'AC-UNTESTABLE', flag: 1, decision: 'fix' }, store);
+  await saveDecision({ issueKey: 'SQCR-12', rule: 'AC-UNTESTABLE', flag: '2', decision: 'input' }, store);
+  assert.equal(store.saved.size, 2);
+  assert.equal(store.saved.get(decisionKey('SQCR-12', 'AC-UNTESTABLE', 1)).decision, 'fix');
+  assert.equal(store.saved.get(decisionKey('SQCR-12', 'AC-UNTESTABLE', 2)).decision, 'need-input');
+  assert.equal(store.saved.get(decisionKey('SQCR-12', 'AC-UNTESTABLE', 2)).flag, 2);
+});
+
+test('A new answer for the same flag number replaces the old one', async () => {
+  const store = fakeStore();
+  await saveDecision({ issueKey: 'SQCR-12', rule: 'GOAL-MISSING', flag: 3, decision: 'input' }, store);
+  await saveDecision({ issueKey: 'SQCR-12', rule: 'GOAL-MISSING', flag: 3, decision: 'not an issue' }, store);
+  assert.equal(store.saved.size, 1);
+});
+
+test('The flag number is read from "2", 2 and "flag 2"; bad numbers are refused', async () => {
+  assert.equal(normaliseFlag(2), 2);
+  assert.equal(normaliseFlag('flag 2'), 2);
+  assert.equal(normaliseFlag(''), null);
+  assert.equal(normaliseFlag(undefined), null);
+  assert.equal(normaliseFlag(0), undefined);
+  assert.equal(normaliseFlag('11'), undefined);
+  const store = fakeStore();
+  const out = await saveDecision({ issueKey: 'SQCR-12', rule: 'GOAL-MISSING', flag: 'abc', decision: 'fix' }, store);
+  assert.equal(out.error, 'UNKNOWN_FLAG');
+  assert.equal(store.saved.size, 0);
+});
