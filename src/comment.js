@@ -23,7 +23,7 @@
 import { createHash } from 'node:crypto';
 import api, { route } from '@forge/api';
 import { kvs } from '@forge/kvs';
-import { decisionKey } from './decisions.js';
+import { decisionKey, MAX_FLAG_NUMBER } from './decisions.js';
 import { PRIORITY } from './checker/wordlists.js';
 
 const ISSUE_KEY = /^[A-Z][A-Z0-9_]+-\d+$/;
@@ -88,12 +88,17 @@ export function checkDraft(payload) {
   return { issueKey, text };
 }
 
-/** The rules on this issue that the author marked "I need input", read from storage. */
+/**
+ * The rules on this issue that the author marked "I need input", read from
+ * storage: any flag of the rule, or an older per-rule answer. Each rule appears once.
+ */
 export async function needInputRules(issueKey, store) {
   const rules = [];
   for (const rule of PRIORITY) {
-    const record = await store.get(decisionKey(issueKey, rule));
-    if (record && record.decision === 'need-input') rules.push(rule);
+    const keys = [decisionKey(issueKey, rule)];
+    for (let flag = 1; flag <= MAX_FLAG_NUMBER; flag += 1) keys.push(decisionKey(issueKey, rule, flag));
+    const records = await Promise.all(keys.map((key) => store.get(key)));
+    if (records.some((record) => record && record.decision === 'need-input')) rules.push(rule);
   }
   return rules;
 }

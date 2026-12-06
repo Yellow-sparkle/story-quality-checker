@@ -213,3 +213,11 @@ test('A Jira refusal posts nothing and says so', async () => {
   assert.equal(out.posted, false);
   assert.equal(out.error, 'ISSUE_NOT_AVAILABLE');
 });
+
+test('"I need input" on one of two same-rule flags still counts for the preview', async () => {
+  const store = fakeStore();
+  await saveDecision({ issueKey: KEY, rule: 'VAGUE-WORD', flag: 1, decision: 'fix' }, store);
+  await saveDecision({ issueKey: KEY, rule: 'VAGUE-WORD', flag: 2, decision: 'I need input' }, store);
+  const out = await previewComment({ issueKey: KEY, commentText: DRAFT }, store);
+  assert.deepEqual(out.needInputRules, ['VAGUE-WORD']);
+});
