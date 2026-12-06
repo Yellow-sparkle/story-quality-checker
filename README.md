@@ -63,7 +63,7 @@ With rules 0.5.5 the reply for the sample story starts with the flag count and t
 2. Reverse step or in-flight records not covered: "cancel my order quickly"
 3. Vague word without a measure: "cancel my order quickly" (the word "quickly")
 
-Each flag has the exact quote, why it matters, one question for the team and what to add. A story with no parent epic simply has no epic line.
+Each flag has the exact quote, why it matters, one question for the team and what to add. A story with no parent epic simply has no epic line. For the no-goal, no-acceptance-criteria, untestable-criteria and vague-word rules the question is written in code (`fixedQuestion` in `src/index.js`); Rovo words only the edge-case questions.
 
 ### 5. Answer the flags
 
