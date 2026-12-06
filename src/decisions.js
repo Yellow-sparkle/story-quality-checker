@@ -1,8 +1,8 @@
 /**
  * Forge function behind the "record-decision" Rovo action.
  *
- * Every reply ends with "Please decide for each flag: "I'll fix it", "I need input"
- * or "Not an issue"". This action saves the author's answer for one flag, so the
+ * Every reply ends with a "Your reply" block: the author types one line such as
+ * "1 fix, 2 input, 3 not an issue". This action saves the author's answer for one flag, so the
  * choice is kept and can be counted later (for example, how often a rule is
  * marked "Not an issue", which is a false-alarm signal).
  *

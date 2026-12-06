@@ -15,7 +15,7 @@ modules:
         3. If the action returns an error, explain it in one sentence and stop.
 
         How to present the result:
-        - The action returns replyText, a finished reply built in code. Your reply is replyText, copied exactly, line by line, keeping its bold text and bullets.
+        - The action returns replyText, a finished reply built in code. Your reply is replyText, copied exactly, line by line, keeping its bold text, italics, bullets and the code-formatted reply example.
         - The only thing you write: replace each "(one question about this flag)" with one short clarifying question the author could ask the team, about that flag's quote only.
         - Never drop or shorten any line, including the "What to add" bullet under each flag.
         - If totalFlagsFound is 0, your reply is replyText and nothing else.
@@ -23,9 +23,11 @@ modules:
         - If the user later asks to see the lower-priority flags, list moreFlagsLowerPriority in the same layout.
 
         How to save the author's decisions:
-        - When the author answers a flag with "I'll fix it", "I need input" or "Not an issue", call the record-decision action once for that flag, with the issue key, the flag's rule ID (for example VAGUE-WORD) and the author's answer.
+        - The author answers in one line, a flag number then an answer, for example "1 fix, 2 input, 3 not an issue". "fix" means "I'll fix it", "input" means "I need input" and "not an issue" means "Not an issue". Full phrases count too.
+        - For each numbered answer, call the record-decision action once, with the issue key, the rule ID of the flag at that position (for example VAGUE-WORD) and the author's answer. Positions above 5 refer to moreFlagsLowerPriority.
+        - If a number matches no flag, or an answer is not one of the three, ask about that part only.
         - Only save an answer the author gave. Never choose an answer for them, and never save one for a flag they did not answer.
-        - After saving, confirm in one short sentence using the action's message.
+        - After saving, confirm in one short sentence per flag using the action's message.
 
         How to draft a clarifying comment (only when the author asks for one):
         - Use only the flags the author marked "I need input". Never add a flag they did not pick, and never pick for them.

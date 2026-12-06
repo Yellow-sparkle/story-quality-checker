@@ -35,7 +35,8 @@ test('Reply text for a clean story is the count line and the notices only', () =
   const text = buildReplyText('No layer 1 issues were found for SQCR-1.', [], 0, ['This story has no "As a ..., I want ..., so that ..." sentence, so the state and access questions were skipped.']);
   assert.equal(text, 'No layer 1 issues were found for SQCR-1.\n\nThis story has no "As a ..., I want ..., so that ..." sentence, so the state and access questions were skipped.');
   assert.ok(!text.includes(QUESTION_PLACEHOLDER));
-  assert.ok(!text.includes('Please decide'));
+  assert.ok(!text.includes('Your reply'));
+  assert.ok(!text.includes('**'));
 });
 
 test('Reply text keeps flag order, exact quotes, trigger word and "N more"', () => {
@@ -45,7 +46,8 @@ test('Reply text keeps flag order, exact quotes, trigger word and "N more"', () 
   ];
   const text = buildReplyText('SQCR-12: 8 flags found, the top 2 shown.', shown, 6, ['n1']);
   const lines = text.split('\n');
-  assert.equal(lines[0], 'SQCR-12: 8 flags found, the top 2 shown.');
+  assert.equal(lines[0], '**SQCR-12: 8 flags found, the top 2 shown.**');
+  assert.equal(lines[1], '_Acceptance criteria first (1), then story sentence (2)_');
   assert.ok(text.indexOf('**1. A**') < text.indexOf('**2. B**'));
   assert.ok(!text.includes('S1') && !text.includes('S2'));
   assert.ok(text.includes('**What to add**\n- s1'));
@@ -53,7 +55,11 @@ test('Reply text keeps flag order, exact quotes, trigger word and "N more"', () 
   assert.ok(text.includes('"q2" in I want clause\n'));
   assert.equal(text.split(QUESTION_PLACEHOLDER).length - 1, 2);
   assert.ok(text.includes('6 more, lower priority. Ask to see them.'));
-  assert.ok(text.endsWith('"I\'ll fix it", "I need input" or "Not an issue".'));
+  assert.ok(text.includes('_w1_') && text.includes('_w2_'));
+  assert.ok(text.includes('Flags marked "I need input" go into a drafted comment you can edit before posting.\n6 more, lower priority. Ask to see them.'));
+  assert.ok(text.includes('**Your reply**\nType one line: the flag number, then your answer.\n`Reply: 1 fix, 2 input`'));
+  assert.ok(text.includes("- fix = I'll fix it\n- input = I need input\n- not an issue = Not an issue"));
+  assert.ok(text.endsWith('_"Not an issue" answers are counted toward the false-alarm rate._'));
 });
 
 test('Reply text does not repeat the quote as the trigger word', () => {
@@ -74,4 +80,28 @@ test('Only the reply spells out "AC line N"; stored flags keep the short form', 
   assert.ok(text.includes('"q" in Acceptance criteria line 3\n'));
   assert.ok(!text.includes('AC line'));
   assert.equal(flag.location, 'AC line 3');
+});
+
+import { orderNote, exampleReply } from '../src/index.js';
+import { normaliseDecision } from '../src/decisions.js';
+
+test('The order note only describes a clean "acceptance criteria, then story" split', () => {
+  const at = (...locs) => locs.map((location) => ({ location }));
+  assert.equal(orderNote(at('AC line 1', 'AC line 2', 'Story', '"I want" clause', '"I want" clause')),
+    'Acceptance criteria first (1-2), then story sentence (3-5)');
+  assert.equal(orderNote(at('AC line 1', 'AC line 2')), null);
+  assert.equal(orderNote(at('Story', 'Story')), null);
+  assert.equal(orderNote(at('AC line 1', 'Story', 'AC line 3')), null);
+  assert.equal(orderNote([]), null);
+});
+
+test('The example reply line fits the number of flags shown', () => {
+  assert.equal(exampleReply(1), 'Reply: 1 fix');
+  assert.equal(exampleReply(5), 'Reply: 1 fix, 2 input, 3 not an issue');
+});
+
+test('Every short reply word maps to a saved decision', () => {
+  assert.equal(normaliseDecision('fix'), 'fix');
+  assert.equal(normaliseDecision('input'), 'need-input');
+  assert.equal(normaliseDecision('not an issue'), 'not-an-issue');
 });

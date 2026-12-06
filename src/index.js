@@ -121,8 +121,49 @@ export function displayLocation(location) {
   return String(location).replace(/^AC line (\d+)$/, 'Acceptance criteria line $1');
 }
 
+/** "1-2" for a range, "3" for one position. */
+function span(from, to) {
+  return from === to ? `${from}` : `${from}-${to}`;
+}
+
+/**
+ * The small order note under the header, as in the design: "Acceptance criteria
+ * first (1-2), then story sentence (3-5)". Display only: it describes the order
+ * the checker already chose and never reorders. It prints only when the
+ * acceptance criteria flags are exactly the first few and the rest come from the
+ * story sentence; any other mix gives null.
+ */
+export function orderNote(shown) {
+  const isAc = shown.map((f) => /^AC line \d+$/.test(String(f.location)));
+  const k = isAc.indexOf(false) === -1 ? isAc.length : isAc.indexOf(false);
+  if (k === 0 || k === shown.length || isAc.slice(k).some(Boolean)) return null;
+  return `Acceptance criteria first (${span(1, k)}), then story sentence (${span(k + 1, shown.length)})`;
+}
+
+/** The three answers, in the short words the author types and the label each stands for. */
+export const REPLY_WORDS = [
+  ['fix', "I'll fix it"],
+  ['input', 'I need input'],
+  ['not an issue', 'Not an issue'],
+];
+
+/** The example reply line, sized to the flags shown: "Reply: 1 fix, 2 input, 3 not an issue". */
+export function exampleReply(count) {
+  const n = Math.min(count, REPLY_WORDS.length);
+  const parts = [];
+  for (let i = 0; i < n; i += 1) parts.push(`${i + 1} ${REPLY_WORDS[i][0]}`);
+  return `Reply: ${parts.join(', ')}`;
+}
+
+/**
+ * The reply the agent posts, laid out after the Canva design "SQCR-12 flag reply v2".
+ * Rovo chat renders markdown text only, so the design's boxes and colours become
+ * bold labels, bullets, inline code and italics.
+ */
 export function buildReplyText(summaryLine, shown, moreCount, notices, contextLine = null) {
-  const lines = [summaryLine];
+  const lines = [shown.length > 0 ? `**${summaryLine}**` : summaryLine];
+  const note = orderNote(shown);
+  if (note) lines.push(`_${note}_`);
   if (contextLine) lines.push('', contextLine);
   shown.forEach((f) => {
     const sameAsQuote = f.triggerWord && f.triggerWord.trim() === String(f.quote).trim();
@@ -130,7 +171,7 @@ export function buildReplyText(summaryLine, shown, moreCount, notices, contextLi
     lines.push('');
     lines.push(`**${f.position}. ${f.ruleName}**`);
     lines.push(`"${f.quote}" in ${displayLocation(f.location)}${trigger}`);
-    lines.push(f.whyItMatters);
+    lines.push(`_${f.whyItMatters}_`);
     lines.push('');
     lines.push('**Question for the team**');
     lines.push(`- ${QUESTION_PLACEHOLDER}`);
@@ -138,15 +179,25 @@ export function buildReplyText(summaryLine, shown, moreCount, notices, contextLi
     lines.push('**What to add**');
     lines.push(`- ${f.suggestion}`);
   });
-  if (moreCount > 0) {
-    lines.push('');
-    lines.push(`${moreCount} more, lower priority. Ask to see them.`);
-  }
-  lines.push('');
-  notices.forEach((n) => lines.push(n));
   if (shown.length > 0) {
     lines.push('');
-    lines.push('Please decide for each flag: "I\'ll fix it", "I need input" or "Not an issue".');
+    lines.push('Flags marked "I need input" go into a drafted comment you can edit before posting.');
+  }
+  if (moreCount > 0) {
+    lines.push(`${moreCount} more, lower priority. Ask to see them.`);
+  }
+  if (notices.length > 0) {
+    lines.push('');
+    notices.forEach((n) => lines.push(n));
+  }
+  if (shown.length > 0) {
+    lines.push('');
+    lines.push('**Your reply**');
+    lines.push('Type one line: the flag number, then your answer.');
+    lines.push(`\`${exampleReply(shown.length)}\``);
+    REPLY_WORDS.forEach(([word, label]) => lines.push(`- ${word} = ${label}`));
+    lines.push('');
+    lines.push('_"Not an issue" answers are counted toward the false-alarm rate._');
   }
   return lines.join('\n');
 }
@@ -186,7 +237,7 @@ function toAgentResponse(issueKey, summary, result, epic = null) {
     parentEpic: contextLine ? epic : null,
     instructions: result.totalFlags === 0
       ? 'No flags. Your whole reply is replyText, copied exactly. Add nothing before or after it: no review, no gaps, no questions, no advice.'
-      : `Your whole reply is replyText, copied exactly, keeping its bold and bullets. The only change you make: replace each "${QUESTION_PLACEHOLDER}" with one short question the author could ask the team about that flag's quote only. Add nothing else before, between or after: no review of your own, no extra gaps, no score, no rewrite.`,
+      : `Your whole reply is replyText, copied exactly, keeping its bold, italics, bullets and the code-formatted reply example. The only change you make: replace each "${QUESTION_PLACEHOLDER}" with one short question the author could ask the team about that flag's quote only. Add nothing else before, between or after: no review of your own, no extra gaps, no score, no rewrite.`,
   };
 }
 
