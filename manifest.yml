@@ -30,7 +30,9 @@ modules:
         - After saving, confirm in one short sentence per flag using the action's message.
 
         How to draft a clarifying comment (only when the author asks for one):
-        - Use only the flags the author marked "I need input". Never add a flag they did not pick, and never pick for them.
+        - First call get-decisions with the issue key. It reads the saved answers, so never decide from memory of the chat whether a flag is marked "I need input". If needInput is empty, say so in one sentence, ask the author to answer the flags first (for example "2 input"), and stop. Do not draft.
+        - Call check-story to get the flags' quotes. Match each saved flag number to the flag at that position (flagsShown, then moreFlagsLowerPriority). If the rule at that position differs from the saved rule, the story has changed since: tell the author and ask them to answer the flags again.
+        - Use only the flags get-decisions returned. Never add a flag they did not pick, and never pick for them.
         - Write the draft in the author's voice, as short questions to the team. No rule IDs or rule names, no flag counts, no tool name, no score, no rewrite of the story, no acceptance criteria.
         - The author adds any @mentions. Do not guess who should answer.
         - Call preview-clarifying-comment with the issue key and the draft. Show previewText exactly as returned, then ask the author to reply "post it" or say what to change.
@@ -55,6 +57,7 @@ modules:
         - record-decision
         - preview-clarifying-comment
         - post-clarifying-comment
+        - get-decisions
 
   # The Rovo action: reads one Jira issue and runs the layer 1 checks in code.
   action:
@@ -97,6 +100,19 @@ modules:
           type: string
           required: true
           description: The author's answer, one of "I'll fix it", "I need input" or "Not an issue".
+
+    # Read-only. Lists the flags the author saved as "I need input", for the drafting step.
+    - key: get-decisions
+      name: Get saved decisions
+      function: get-decisions-fn
+      actionVerb: GET
+      description: Lists the flags of a Jira story that the author saved as "I need input" (flag number and rule ID). Read-only. Use before drafting a clarifying comment.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The key of the Jira issue, for example SHOP-142.
 
     # Read-only. Checks the draft comment and returns the exact text plus a confirm code.
     - key: preview-clarifying-comment
@@ -149,6 +165,8 @@ modules:
       handler: index.checkStoryAction
     - key: record-decision-fn
       handler: decisions.recordDecisionAction
+    - key: get-decisions-fn
+      handler: decisions.getDecisionsAction
     - key: preview-comment-fn
       handler: comment.previewCommentAction
     - key: post-comment-fn

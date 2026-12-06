@@ -221,3 +221,15 @@ test('"I need input" on one of two same-rule flags still counts for the preview'
   const out = await previewComment({ issueKey: KEY, commentText: DRAFT }, store);
   assert.deepEqual(out.needInputRules, ['VAGUE-WORD']);
 });
+
+test('A refused preview writes a log line, so the logs show it ran', async () => {
+  const lines = [];
+  const orig = console.log;
+  console.log = (l) => lines.push(l);
+  try {
+    await previewComment({ issueKey: KEY, commentText: DRAFT }, fakeStore());
+  } finally {
+    console.log = orig;
+  }
+  assert.ok(lines.some((l) => l.includes('draft_refused') && l.includes('NO_NEED_INPUT_FLAGS')));
+});

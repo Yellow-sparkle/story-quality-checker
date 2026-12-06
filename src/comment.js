@@ -23,7 +23,7 @@
 import { createHash } from 'node:crypto';
 import api, { route } from '@forge/api';
 import { kvs } from '@forge/kvs';
-import { decisionKey, MAX_FLAG_NUMBER } from './decisions.js';
+import { readDecisions } from './decisions.js';
 import { PRIORITY } from './checker/wordlists.js';
 
 const ISSUE_KEY = /^[A-Z][A-Z0-9_]+-\d+$/;
@@ -93,14 +93,8 @@ export function checkDraft(payload) {
  * storage: any flag of the rule, or an older per-rule answer. Each rule appears once.
  */
 export async function needInputRules(issueKey, store) {
-  const rules = [];
-  for (const rule of PRIORITY) {
-    const keys = [decisionKey(issueKey, rule)];
-    for (let flag = 1; flag <= MAX_FLAG_NUMBER; flag += 1) keys.push(decisionKey(issueKey, rule, flag));
-    const records = await Promise.all(keys.map((key) => store.get(key)));
-    if (records.some((record) => record && record.decision === 'need-input')) rules.push(rule);
-  }
-  return rules;
+  const records = await readDecisions(issueKey, store);
+  return PRIORITY.filter((rule) => records.some((r) => r.rule === rule && r.decision === 'need-input'));
 }
 
 /**
@@ -109,10 +103,14 @@ export async function needInputRules(issueKey, store) {
  */
 export async function previewComment(payload, store) {
   const draft = checkDraft(payload);
-  if (draft.error) return draft;
+  if (draft.error) {
+    console.log(JSON.stringify({ event: 'draft_refused', reason: draft.error }));
+    return draft;
+  }
   const { issueKey, text } = draft;
   const rules = await needInputRules(issueKey, store);
   if (rules.length === 0) {
+    console.log(JSON.stringify({ event: 'draft_refused', reason: 'NO_NEED_INPUT_FLAGS' }));
     return {
       error: 'NO_NEED_INPUT_FLAGS',
       message: `No flag on ${issueKey} is marked "I need input", so there is nothing to ask. The author picks the flags first.`,

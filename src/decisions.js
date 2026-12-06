@@ -80,6 +80,11 @@ export function buildDecisionRecord(payload, now = new Date()) {
   };
 }
 
+/** What the saved-answer log line carries: issue key, rule, flag number, answer, rules version. Never story text or user IDs. */
+export function decisionLogFields(record) {
+  return { issueKey: record.issueKey, rule: record.rule, flag: record.flag || null, decision: record.decision, rulesVersion: record.rulesVersion };
+}
+
 /**
  * Save one decision. Takes the store as an argument so tests can pass a fake one.
  * @param {object} payload Action inputs: issueKey, rule, decision.
@@ -90,13 +95,61 @@ export async function saveDecision(payload, store) {
   if (built.error) return built;
   const { record } = built;
   await store.set(decisionKey(record.issueKey, record.rule, record.flag), record);
-  // Telemetry: rule and decision only, never story text.
-  console.log(JSON.stringify({ event: 'decision_recorded', rule: record.rule, decision: record.decision, rulesVersion: record.rulesVersion }));
+  // Telemetry: issue key, rule, flag number and decision, never story text or user IDs.
+  console.log(JSON.stringify({ event: 'decision_recorded', ...decisionLogFields(record) }));
   return {
     saved: true,
     ...record,
     message: `Saved: ${record.rule}${record.flag ? ` (flag ${record.flag})` : ''} on ${record.issueKey} marked "${DECISIONS[record.decision].label}".`,
   };
+}
+
+/**
+ * Every saved answer on one issue: any flag number of any rule, plus older
+ * per-rule entries. Reads storage only. Takes the store so tests can pass a fake.
+ */
+export async function readDecisions(issueKey, store) {
+  const keys = [];
+  for (const rule of PRIORITY) {
+    keys.push(decisionKey(issueKey, rule));
+    for (let flag = 1; flag <= MAX_FLAG_NUMBER; flag += 1) keys.push(decisionKey(issueKey, rule, flag));
+  }
+  const records = await Promise.all(keys.map((key) => store.get(key)));
+  return records.filter(Boolean);
+}
+
+/**
+ * The flags the author marked "I need input", for the drafting step. Read-only.
+ * Returns { issueKey, needInput: [{ flag, rule }] } in flag order. Never story text.
+ */
+export async function getDecisions(payload, store) {
+  const issueKey = String((payload && payload.issueKey) || '').trim().toUpperCase();
+  if (!ISSUE_KEY.test(issueKey)) {
+    return { error: 'NO_ISSUE_KEY', message: 'Ask the author which Jira story the comment is for, for example SHOP-142.' };
+  }
+  const records = await readDecisions(issueKey, store);
+  const needInput = records
+    .filter((r) => r.decision === 'need-input')
+    .map((r) => ({ flag: r.flag || null, rule: r.rule }))
+    .sort((a, b) => (a.flag || 99) - (b.flag || 99) || PRIORITY.indexOf(a.rule) - PRIORITY.indexOf(b.rule));
+  console.log(JSON.stringify({ event: 'decisions_read', issueKey, needInputCount: needInput.length }));
+  if (needInput.length === 0) {
+    return {
+      issueKey,
+      needInput,
+      message: `No flag on ${issueKey} is saved as "I need input". Ask the author to answer the flags first, for example "2 input". Do not draft a comment.`,
+    };
+  }
+  return {
+    issueKey,
+    needInput,
+    message: `Flags saved as "I need input" on ${issueKey}: ${needInput.map((n) => `${n.flag ? `flag ${n.flag}` : 'a flag'} (${n.rule})`).join(', ')}.`,
+  };
+}
+
+/** Rovo action handler, referenced in manifest.yml as decisions.getDecisionsAction. */
+export async function getDecisionsAction(payload) {
+  return getDecisions(payload, kvs);
 }
 
 /**
