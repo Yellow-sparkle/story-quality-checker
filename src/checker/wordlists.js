@@ -12,7 +12,11 @@
 // FROZEN on 28 Nov 2026 at 0.5.5. No list or rule changes after this date until
 // the fresh held-out set (written after the freeze) has been run. Earlier
 // versions stay in git history: 0.5.0 = 393263a, then 0.5.1 to 0.5.5 one commit each.
-export const RULES_VERSION = '0.5.5';
+// 0.5.6 (7 Dec) is a parsing fix only, not a rule change: the "As a / I want /
+// so that" sentence is now also read when its clauses sit on separate lines
+// (src/checker/parse.js). Word lists and rule logic are unchanged from 0.5.5;
+// the 49 dev stories give the same flags on both versions.
+export const RULES_VERSION = '0.5.6';
 
 // VAGUE-WORD list (draft, to confirm). Matched as whole words / phrases.
 // Scope (decided 25 Nov, calls 1A and 2A): words in the "so that" clause are not
