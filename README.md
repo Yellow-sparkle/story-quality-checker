@@ -77,7 +77,9 @@ Reply in one line with the flag number and your answer, for example:
 
 Then you can ask it to **draft a comment**. It drafts questions to the team from the flags you marked "input", shows a preview, and posts the comment on the story only after you reply **post it** and confirm Rovo's own confirm card. Nothing is written to Jira before that.
 
-## What it checks (rules 0.5.5)
+## What it checks (rules 0.5.6)
+
+Rules 0.5.6 is a parsing fix on top of 0.5.5, with the same word lists and rule logic: the story sentence is also found when "As a", "I want" and "so that" are on separate lines. Before, a story written that way was treated as having no story sentence, so the state and access checks were skipped.
 
 | Rule | Fires when | Source |
 | --- | --- | --- |
@@ -98,7 +100,7 @@ Rovo's language model does two things only: it presents the flags in the order t
 
 ## How we measured it
 
-**Dev set (49 stories, 3 runs each, rules 0.5.5).** Labels were written by Kate, not by the checker.
+**Dev set (49 stories, 3 runs each, rules 0.5.5).** Labels were written by Kate, not by the checker. Re-run on rules 0.5.6 (7 Dec): the same flags on all 49 stories, so the numbers below hold for 0.5.6 too.
 
 | Measure | Result |
 |---|---|

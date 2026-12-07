@@ -46,6 +46,12 @@ const AS_A = /\bas\s+an?\s+/i;
 const I_WANT = /\bI\s+(?:want|would\s+like|need|wish|'d\s+like)\b(?:\s+to\b)?/i;
 const SO_THAT = /\bso\s+that\b/i;
 
+// Most lines one story sentence may be spread over ("As a" / "I want" / "so that",
+// plus one wrapped line).
+const MAX_JOIN = 4;
+const STARTS_AS_A = /^\s*as\s+an?\s/i;
+const STARTS_SO_THAT = /^\s*(?:[-*\u2022]\s*)?,?\s*so\s+that\b/i;
+
 /**
  * Remove list markers and checkbox markers from the start of a line.
  * @param {string} line
@@ -76,8 +82,29 @@ function toLines(text) {
  * @param {string[]} lines Description lines (AC lines already removed).
  * @param {string} summary Issue summary, used if the description has no story sentence.
  */
-function findStorySentence(lines, summary) {
-  const candidates = [...lines, summary || ''];
+function findStorySentence(lines, summary, joinable = []) {
+  // Rules 0.5.6 (parsing fix, no rule change): the template is often written
+  // over several lines ("As a ..." / "I want ..." / "So that ..."). A line that
+  // holds "As a" is read together with the lines that directly follow it in the
+  // description: lines are added until the "I want" clause is in, then one more
+  // line if it starts with "so that". At most MAX_JOIN lines, and never across a
+  // new "As a" line. Lines are joined with a space; the quote check compares text
+  // with whitespace normalised, so the quote still matches the story.
+  const candidates = lines.map((line, i) => {
+    if (!AS_A.test(line)) return line;
+    let text = line;
+    for (let j = i + 1; j < lines.length && j < i + MAX_JOIN && joinable[j]; j++) {
+      if (STARTS_AS_A.test(lines[j])) break;
+      if (I_WANT.test(text)) {
+        if (SO_THAT.test(text)) break;
+        if (STARTS_SO_THAT.test(lines[j])) text = `${text} ${lines[j]}`;
+        break;
+      }
+      text = `${text} ${lines[j]}`;
+    }
+    return text;
+  });
+  candidates.push(summary || '');
   for (const line of candidates) {
     const asMatch = AS_A.exec(line);
     const wantMatch = I_WANT.exec(line);
@@ -113,6 +140,7 @@ export function parseStory({ summary = '', description = '', acceptanceCriteria 
   const descLines = toLines(description);
   const acLines = [];
   const storyLines = [];
+  const storyIdx = []; // position of each story line in the description, to know which lines are adjacent
 
   // 1. AC from a dedicated field: every line counts (the field is preferred, PRD edge cases).
   const standIns = [];
@@ -125,7 +153,7 @@ export function parseStory({ summary = '', description = '', acceptanceCriteria 
   // 2. AC from a section of the description, introduced by a heading.
   let inAc = false;
   let sawHeading = false;
-  for (const line of descLines) {
+  for (const [idx, line] of descLines.entries()) {
     const inline = AC_HEADING_INLINE.exec(line);
     if (AC_HEADING.test(line)) {
       inAc = true;
@@ -148,21 +176,26 @@ export function parseStory({ summary = '', description = '', acceptanceCriteria 
       else if (!EMPTY_AC.test(line)) acLines.push({ text: stripMarker(line), raw: line, source: 'description' });
     } else {
       storyLines.push(line);
+      storyIdx.push(idx);
     }
   }
 
   // 3. No AC heading: Given/When/Then lines anywhere still count as AC.
   if (!sawHeading) {
     const rest = [];
-    for (const line of storyLines) {
+    const restIdx = [];
+    storyLines.forEach((line, k) => {
       if (GWT_LINE.test(line) && !AS_A.test(line)) {
         acLines.push({ text: stripMarker(line), raw: line, source: 'description' });
       } else {
         rest.push(line);
+        restIdx.push(storyIdx[k]);
       }
-    }
+    });
     storyLines.length = 0;
     storyLines.push(...rest);
+    storyIdx.length = 0;
+    storyIdx.push(...restIdx);
   }
 
   // Number AC lines in reading order, so flags can say "AC line 3".
@@ -170,7 +203,8 @@ export function parseStory({ summary = '', description = '', acceptanceCriteria 
     ac.n = i + 1;
   });
 
-  const story = findStorySentence(storyLines, summary);
+  const joinable = storyIdx.map((idx, k) => k > 0 && idx === storyIdx[k - 1] + 1);
+  const story = findStorySentence(storyLines, summary, joinable);
 
   return {
     summary,

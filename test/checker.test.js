@@ -371,3 +371,80 @@ test('AC-UNTESTABLE fires on "looks right" and on a person "understanding" somet
   const ok = checkStory({ description: 'As a Tobbergate Home shopper, I want a printable receipt, so that I can claim expenses.\nAcceptance criteria\n- Clicking Print opens the receipt as a PDF with the order number, date and VAT amount.' });
   assert.ok(!rules(ok).includes('AC-UNTESTABLE'));
 });
+
+// Rules 0.5.6 parsing fix: the template written over several lines.
+// Stories below are new and made up for these tests.
+
+test('"As a / I want / So that" over three lines is read as one story sentence', () => {
+  const parsed = parseStory({
+    description: [
+      'As a Varrowmere Bank customer',
+      'I want to freeze my debit card in the app',
+      'So that nobody can use it while I look for it',
+      '',
+      'Acceptance criteria',
+      '- Freeze takes effect within 10 seconds.',
+    ].join('\n'),
+  });
+  assert.equal(parsed.format, 'connextra');
+  assert.equal(parsed.story.role, 'Varrowmere Bank customer');
+  assert.equal(parsed.story.iWant, 'freeze my debit card in the app');
+  assert.equal(parsed.story.soThat, 'nobody can use it while I look for it');
+});
+
+test('blank lines and commas between the three lines are tolerated', () => {
+  const parsed = parseStory({
+    description: 'As a Strydeloft runner,\n\nI want to pause a tracked run,\n\nso that a red light does not lower my pace.',
+  });
+  assert.equal(parsed.story.role, 'Strydeloft runner');
+  assert.equal(parsed.story.iWant, 'pause a tracked run');
+  assert.equal(parsed.story.soThat, 'a red light does not lower my pace');
+});
+
+test('"so that" on its own line after a one-line "As a ..., I want ..." counts as the goal', () => {
+  const result = checkStory({
+    description: 'As a Tobbergate Home shopper, I want to compare two sofas side by side,\nso that I can pick the one that fits my room.\nAcceptance criteria:\n- The comparison shows width, depth and price for both sofas.',
+  });
+  assert.ok(!rules(result).includes('GOAL-MISSING'));
+});
+
+test('EDGE-STATE fires on a three-line story, and not when the AC cover the reverse step', () => {
+  const lines = ['As a Varrowmere Bank customer', 'I want to cancel a standing order', 'So that I stop paying my old landlord'];
+  const missing = checkStory({ description: [...lines, 'Acceptance criteria', '- The order disappears from the list.'].join('\n') });
+  assert.ok(rules(missing).includes('EDGE-STATE'));
+
+  const covered = checkStory({
+    description: [...lines, 'Acceptance criteria', '- The order disappears from the list.', '- I can reactivate it within 30 days.'].join('\n'),
+  });
+  assert.ok(!rules(covered).includes('EDGE-STATE'));
+});
+
+test('EDGE-ACCESS fires on a three-line story and its quote is real story text', () => {
+  const result = checkStory({
+    description: [
+      'As a Strydeloft coach',
+      'I want to delete a group challenge',
+      'So that members stop joining it',
+      'Acceptance criteria',
+      '- The challenge is gone from the members\' feed within 1 minute.',
+    ].join('\n'),
+  });
+  const flag = [...result.flags, ...result.moreFlags].find((f) => f.rule === 'EDGE-ACCESS');
+  assert.ok(flag);
+  assert.equal(flag.quote, 'delete a group challenge');
+  assert.deepEqual(result.droppedQuotes, []);
+});
+
+test('lines are not joined across a gap or into a second story sentence', () => {
+  // The "I want" line is not next to the "As a" line in the description (an AC
+  // section sits between them), so there is no story sentence.
+  const split = parseStory({
+    description: 'As a Tobbergate Home shopper\nAcceptance criteria\n- Totals include VAT.\nNotes\nI want to see VAT on the basket page',
+  });
+  assert.equal(split.story, null);
+
+  const two = parseStory({
+    description: 'As a Strydeloft member\nAs a Strydeloft coach\nI want to message my group',
+  });
+  assert.equal(two.story.role, 'Strydeloft coach');
+});
