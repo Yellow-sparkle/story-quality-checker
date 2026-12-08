@@ -24,7 +24,9 @@
 // records, and EDGE-STATE stays silent when there are no AC (AC-MISSING covers it).
 // The 24 guardrail stories (SQC-97 to SQC-120) were used to find these gaps, so
 // they are dev data from now on; the held-out set stays the unseen test.
-export const RULES_VERSION = '0.6.0';
+// 0.6.1 (8 Dec): more EDGE-STATE state words from Kate's candidate list (word
+// families only; rule logic unchanged). See the block after 'unverified' below.
+export const RULES_VERSION = '0.6.1';
 
 // VAGUE-WORD list (draft, to confirm). Matched as whole words / phrases.
 // Scope (decided 25 Nov, calls 1A and 2A): words in the "so that" clause are not
@@ -62,6 +64,21 @@ export const STATE_WORDS = [
   // the condition skip in rules.js, not by leaving the word out.
   'activate', 'activated', 'deactivate', 'deactivated', 'reactivate', 'reactivated',
   'completed', 'verify', 'verified', 'unverified',
+  // Added 8 Dec (rules 0.6.1, Kate's candidate list tested on the 73 labeled dev and
+  // guardrail stories). Only verbs that name a state somebody changes, each with its
+  // -ed form. Left out on purpose: words that also describe a thing ('listed', 'saved',
+  // 'updated', 'displayed', 'received', 'scheduled', 'assigned', 'submitted', ...) and
+  // action verbs that raised new false alarms on labeled stories ('pause', 'confirm',
+  // 'list', 'finished', 'invite', 'subscribe', 'save', 'delete', 'modify', 'import',
+  // 'export'). See CHANGELOG.md for the full list.
+  'reopened', 'finalize', 'finalized', 'terminate', 'terminated',
+  'reinstate', 'reinstated', 'revoke', 'revoked', 'unpublish', 'unpublished',
+  'lock', 'locked', 'unlock', 'unlocked', 'enable', 'enabled', 'disable', 'disabled',
+  'unsuspend', 'unsuspended', 'ban', 'banned', 'unban', 'unbanned',
+  'unsubscribe', 'unsubscribed', 'renew', 'renewed',
+  'unblock', 'unblocked', 'reschedule', 'rescheduled', 'abort', 'aborted',
+  'deprecate', 'deprecated', 'refund', 'refunded', 'void', 'voided',
+  'dispute', 'disputed',
 ];
 
 // "status" and "state" name a field. After a reading verb ("see the status of my
@@ -155,6 +172,50 @@ export const STATE_REVERSE_WORDS = {
   verify: ['unverified', 'unverify', 'revoke', 'revoked'],
   verified: ['unverified', 'unverify', 'revoke', 'revoked'],
   unverified: ['verify', 'verified'],
+  // Rules 0.6.1. Each word is covered by its undo step; a word never covers itself.
+  reopened: ['close', 'closed'],
+  finalize: ['reopen', 'reopened', 'unfinalize', 'amend', 'amended'],
+  finalized: ['reopen', 'reopened', 'unfinalize', 'amend', 'amended'],
+  terminate: ['reinstate', 'reinstated', 'reactivate', 'reactivated', 'restore', 'restored'],
+  terminated: ['reinstate', 'reinstated', 'reactivate', 'reactivated', 'restore', 'restored'],
+  reinstate: ['terminate', 'terminated', 'cancel', 'cancelled', 'suspend', 'suspended'],
+  reinstated: ['terminate', 'terminated', 'cancel', 'cancelled', 'suspend', 'suspended'],
+  revoke: ['reinstate', 'reinstated', 'grant', 'granted', 'restore', 'restored'],
+  revoked: ['reinstate', 'reinstated', 'grant', 'granted', 'restore', 'restored'],
+  unpublish: ['publish', 'published', 'republish', 'republished'],
+  unpublished: ['publish', 'published', 'republish', 'republished'],
+  lock: ['unlock', 'unlocked'],
+  locked: ['unlock', 'unlocked'],
+  unlock: ['lock', 'locked', 'relock'],
+  unlocked: ['lock', 'locked', 'relock'],
+  enable: ['disable', 'disabled'],
+  enabled: ['disable', 'disabled'],
+  disable: ['enable', 'enabled', 're-enable', 're-enabled', 'reenable'],
+  disabled: ['enable', 'enabled', 're-enable', 're-enabled', 'reenable'],
+  unsuspend: ['suspend', 'suspended'],
+  unsuspended: ['suspend', 'suspended'],
+  ban: ['unban', 'unbanned', 'lift', 'lifted', 'appeal'],
+  banned: ['unban', 'unbanned', 'lift', 'lifted', 'appeal'],
+  unban: ['ban', 'banned'],
+  unbanned: ['ban', 'banned'],
+  unsubscribe: ['resubscribe', 'resubscribed', 'subscribe', 'subscribed'],
+  unsubscribed: ['resubscribe', 'resubscribed', 'subscribe', 'subscribed'],
+  renew: ['cancel', 'cancelled', 'canceled', 'lapse', 'lapsed', 'expire', 'expired'],
+  renewed: ['cancel', 'cancelled', 'canceled', 'lapse', 'lapsed', 'expire', 'expired'],
+  unblock: ['block', 'blocked'],
+  unblocked: ['block', 'blocked'],
+  reschedule: ['cancel', 'cancelled', 'canceled', 'original', 'revert'],
+  rescheduled: ['cancel', 'cancelled', 'canceled', 'original', 'revert'],
+  abort: ['resume', 'resumed', 'restart', 'restarted', 'retry', 'retried'],
+  aborted: ['resume', 'resumed', 'restart', 'restarted', 'retry', 'retried'],
+  deprecate: ['restore', 'restored', 'undeprecate', 'reinstate', 'reinstated'],
+  deprecated: ['restore', 'restored', 'undeprecate', 'reinstate', 'reinstated'],
+  refund: ['dispute', 'disputed', 'chargeback', 'recover', 'recovered'],
+  refunded: ['dispute', 'disputed', 'chargeback', 'recover', 'recovered'],
+  void: ['reinstate', 'reinstated', 'reissue', 'reissued', 'restore', 'restored'],
+  voided: ['reinstate', 'reinstated', 'reissue', 'reissued', 'restore', 'restored'],
+  dispute: ['resolve', 'resolved', 'withdraw', 'withdrawn'],
+  disputed: ['resolve', 'resolved', 'withdraw', 'withdrawn'],
   // status, state and pending rely on the generic list only.
 };
 

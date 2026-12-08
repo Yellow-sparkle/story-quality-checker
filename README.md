@@ -77,9 +77,9 @@ Reply in one line with the flag number and your answer, for example:
 
 Then you can ask it to **draft a comment**. It drafts questions to the team from the flags you marked "input", shows a preview, and posts the comment on the story only after you reply **post it** and confirm Rovo's own confirm card. Nothing is written to Jira before that.
 
-## What it checks (rules 0.6.0)
+## What it checks (rules 0.6.1)
 
-Rules 0.6.0 tightens EDGE-STATE only (word families, field and condition skips, a stricter in-flight check; see CHANGELOG.md). Rules 0.5.6 is a parsing fix on top of 0.5.5, with the same word lists and rule logic: the story sentence is also found when "As a", "I want" and "so that" are on separate lines. Before, a story written that way was treated as having no story sentence, so the state and access checks were skipped.
+Rules 0.6.1 adds more EDGE-STATE state words (lock, disable, ban, renew, refund, void and others, each as a word family; see CHANGELOG.md). Rules 0.6.0 tightens EDGE-STATE only (word families, field and condition skips, a stricter in-flight check; see CHANGELOG.md). Rules 0.5.6 is a parsing fix on top of 0.5.5, with the same word lists and rule logic: the story sentence is also found when "As a", "I want" and "so that" are on separate lines. Before, a story written that way was treated as having no story sentence, so the state and access checks were skipped.
 
 | Rule | Fires when | Source |
 | --- | --- | --- |
