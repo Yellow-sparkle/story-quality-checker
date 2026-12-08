@@ -130,7 +130,16 @@ Per rule (precision / recall):
 
 The AI judges changed their verdict on 4 stories between identical runs, so treat them as a smoke signal, not as accuracy.
 
-**Unseen held-out test:** not run yet. It will be reported separately once the sealed stories are labeled.
+**Two results, reported separately.** No headline mixes them.
+
+| Build | What it was tested on | Result |
+|---|---|---|
+| Rules 0.5.5, unseen | Held-out set, 23 stories written and labeled by Kate, run once on 7 Dec | 9 of 9 flags right, 0 of 8 clean stories flagged, 9 of 19 gaps caught |
+| Rules 0.6.1, shipping, tuned, no unseen result yet | Dev 49 and guardrail 24, both seen during tuning | 40 of 47 gaps caught (dev), 16 of 18 (guardrail); 2 of 17 and 1 of 10 clean stories flagged |
+
+Most unseen misses came from a story sentence written over three lines, which 0.5.5 could not read. 0.5.6 fixed that.
+
+**Known limit:** the word "edit" can raise an EDGE-ACCESS flag on a clean story (SQC-99). It is not fixed, because any fix would be tuned on stories we have already seen.
 
 ## How it fits together
 
