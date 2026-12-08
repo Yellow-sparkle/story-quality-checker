@@ -16,7 +16,15 @@
 // so that" sentence is now also read when its clauses sit on separate lines
 // (src/checker/parse.js). Word lists and rule logic are unchanged from 0.5.5;
 // the 49 dev stories give the same flags on both versions.
-export const RULES_VERSION = '0.5.6';
+// 0.6.0 (8 Dec, Kate's go after the 0.5.6 guardrail spot-check): EDGE-STATE only.
+// State words are read as word families (deactivate/deactivated, complete/completed,
+// verify/verified), "status"/"state" after a reading verb name a field rather than
+// a change, a state word inside a condition ("as long as ...") is skipped, the
+// in-flight words in the AC count only when the AC say what happens to those
+// records, and EDGE-STATE stays silent when there are no AC (AC-MISSING covers it).
+// The 24 guardrail stories (SQC-97 to SQC-120) were used to find these gaps, so
+// they are dev data from now on; the held-out set stays the unseen test.
+export const RULES_VERSION = '0.6.0';
 
 // VAGUE-WORD list (draft, to confirm). Matched as whole words / phrases.
 // Scope (decided 25 Nov, calls 1A and 2A): words in the "so that" clause are not
@@ -48,7 +56,28 @@ export const STATE_WORDS = [
   // Added 28 Nov (rules 0.5.2, Kate chose to tune for quality): 'freeze' and
   // 'frozen'. SQC-68 ("freeze one of my savings pots") was missed.
   'freeze', 'frozen',
+  // Added 8 Dec (rules 0.6.0, guardrail misses SQC-107, 108, 119). Word families,
+  // so a state is matched whatever form the story uses. 'completed' is back: the
+  // SQC-24 case ("as long as the draw has not been completed") is now handled by
+  // the condition skip in rules.js, not by leaving the word out.
+  'activate', 'activated', 'deactivate', 'deactivated', 'reactivate', 'reactivated',
+  'completed', 'verify', 'verified', 'unverified',
 ];
+
+// "status" and "state" name a field. After a reading verb ("see the status of my
+// parcel", "check the state of my order") the story reads the field and changes
+// nothing, so these two words are skipped there (rules 0.6.0, SQC-101). A specific
+// state ("see deactivated clients") is still read: which records count as
+// deactivated, and what happens when one changes, is the question.
+export const STATE_FIELD_WORDS = ['status', 'state'];
+export const READING_VERB_BEFORE = /\b(?:see|view|check|track|know|show|display|read|find|look\s+(?:at|up))\s+(?:[\w'\u2019-]+\s+){0,3}$/i;
+
+// A state word inside a condition ("as long as the draw has not been completed",
+// "until the order is approved") is a precondition, not a change the story makes
+// (Kate, 26 Nov, SQC-24). Rules 0.6.0 skip it there instead of dropping the word.
+// Timing words ("before they are made public") are not on this list: there the
+// story still leads to the state change (SQC-25, labeled EDGE-STATE).
+export const CONDITION_BEFORE = /\b(?:as\s+long\s+as|until|unless|provided\s+that|if)\b[^,;]*$/i;
 
 // EDGE-ACCESS trigger words (decided 22 Nov). Whole words, "I want" clause only.
 // Bare "can" is excluded because "so that I can" is in about half of all stories.
@@ -63,14 +92,23 @@ export const ACCESS_WORDS = [
  * flight. Both checks are plain word matches, so they are deterministic.
  */
 
-// Words in the AC that show in-flight records or undo are covered, whatever the state.
+// Words in the AC that name the undo step: covered, whatever the state.
 export const STATE_COVERAGE_GENERIC = [
-  'undo', 'revert', 'reverse', 'reversed', 'pending', 'in progress',
-  'in-flight', 'in flight', 'existing',
+  'undo', 'revert', 'reverse', 'reversed',
+  // 'pending', 'in progress', 'in-flight', 'in flight' and 'existing' moved to
+  // IN_FLIGHT_WORDS in rules 0.6.0: on their own they also match records that are
+  // only being picked ("When I look at the existing orders, I choose one", SQC-105).
   // 'already' moved to ALREADY_IN_FLIGHT in rules 0.5.3 (28 Nov): on its own it
   // also matches past events ("emails I already received", SQC-71), which say
   // nothing about records caught in the state change.
 ];
+
+// Words that name records already in flight. They count as coverage only when
+// the same AC clause says what happens to those records: the word is followed,
+// within a few words, by an outcome verb ("existing bookings stay", "pending
+// transfers are still sent", "orders in progress cannot be cancelled"). Rules 0.6.0.
+export const IN_FLIGHT_WORDS = ['pending', 'in progress', 'in-flight', 'in flight', 'existing'];
+export const IN_FLIGHT_OUTCOME_AFTER = /^(?:\s+[\w'\u2019-]+){0,4}?\s+(?:is|are|was|were|stay|stays|remain|remains|keep|keeps|kept|will|won['\u2019]t|cannot|can['\u2019]t|can|must|should|get|gets|become|becomes|move|moves|go|goes|continue|continues|still|be)\b/i;
 
 // "already" counts as in-flight coverage only when it describes the state of a
 // record: "already marked done", "already has an estimate", "already in progress",
@@ -106,6 +144,17 @@ export const STATE_REVERSE_WORDS = {
   inactive: ['activate', 'activated', 'reactivate', 'reactivated'],
   freeze: ['unfreeze', 'unfrozen', 'unlock', 'unlocked', 'thaw'],
   frozen: ['unfreeze', 'unfrozen', 'unlock', 'unlocked', 'thaw'],
+  // Rules 0.6.0 word families.
+  activate: ['deactivate', 'deactivated', 'suspend', 'suspended'],
+  activated: ['deactivate', 'deactivated', 'suspend', 'suspended'],
+  deactivate: ['activate', 'activated', 'reactivate', 'reactivated'],
+  deactivated: ['activate', 'activated', 'reactivate', 'reactivated'],
+  reactivate: ['deactivate', 'deactivated', 'suspend', 'suspended'],
+  reactivated: ['deactivate', 'deactivated', 'suspend', 'suspended'],
+  completed: ['reopen', 'reopened', 'incomplete'],
+  verify: ['unverified', 'unverify', 'revoke', 'revoked'],
+  verified: ['unverified', 'unverify', 'revoke', 'revoked'],
+  unverified: ['verify', 'verified'],
   // status, state and pending rely on the generic list only.
 };
 

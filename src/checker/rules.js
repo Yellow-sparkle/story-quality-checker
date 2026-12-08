@@ -19,6 +19,11 @@ import {
   STATE_REVERSE_WORDS,
   UNTESTABLE_PHRASES,
   ALREADY_IN_FLIGHT,
+  STATE_FIELD_WORDS,
+  READING_VERB_BEFORE,
+  CONDITION_BEFORE,
+  IN_FLIGHT_WORDS,
+  IN_FLIGHT_OUTCOME_AFTER,
 } from './wordlists.js';
 
 /** Escape a string for use inside a regular expression. */
@@ -193,8 +198,43 @@ export function checkVagueWords(parsed) {
 
 // ---------------------------------------------------------------------------
 // EDGE-STATE (own rule): a state word in the "I want" clause, and the AC mention
-// neither the reverse step nor records already in flight.
+// neither the reverse step nor what happens to records already in flight.
 // ---------------------------------------------------------------------------
+const inFlightRes = IN_FLIGHT_WORDS.map((w) => ({ word: w, re: new RegExp(wordRe(w).source, 'gi') }));
+
+/**
+ * True when an AC clause names records already in flight and says what happens
+ * to them ("existing bookings stay", "pending transfers are still sent").
+ * A clause that only picks a record to act on ("When I look at the existing
+ * orders, I choose one") does not count (rules 0.6.0, SQC-105 decoy).
+ */
+export function acCoverInFlight(acLines) {
+  for (const ac of acLines) {
+    for (const clause of ac.text.split(/[,;:]|\s(?=(?:given|when|then|and|but)\b)/i)) {
+      for (const { re } of inFlightRes) {
+        re.lastIndex = 0;
+        let m;
+        while ((m = re.exec(clause)) !== null) {
+          if (IN_FLIGHT_OUTCOME_AFTER.test(clause.slice(m.index + m[0].length))) return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+/** True when a state word at this place in the "I want" clause is not a change the story makes. */
+function stateWordSkipped(iWant, hit) {
+  const before = iWant.slice(0, hit.index);
+  // "filter/sort by status" names a field to group by (decided 27 Nov, SQC-56).
+  if (/\bby\s+$/i.test(before)) return true;
+  // "see the status of my parcel": reading a field, not changing it (0.6.0).
+  if (STATE_FIELD_WORDS.includes(hit.word.toLowerCase()) && READING_VERB_BEFORE.test(before)) return true;
+  // "as long as the draw has not been completed": a precondition (0.6.0).
+  if (CONDITION_BEFORE.test(before)) return true;
+  return false;
+}
+
 export function checkEdgeState(parsed) {
   // Group sub-check first (decided 25 Nov, file 11): it reads the AC lines only,
   // so it also runs when the "I want" clause has no state word.
@@ -202,14 +242,17 @@ export function checkEdgeState(parsed) {
   if (group) return [group];
 
   if (!parsed.story || !parsed.story.iWant) return []; // skip rather than guess (J4)
-  // "filter/sort by status" names a field to group by, not a state change the
-  // story makes (decided 27 Nov, SQC-56), so a state word right after "by" is skipped.
+  // With no acceptance criteria at all, AC-MISSING already asks for them, and
+  // "the AC do not cover the reverse step" adds nothing (rules 0.6.0, SQC-118).
+  if (parsed.acLines.length === 0) return [];
   const iWant = parsed.story.iWant;
-  const hits = allMatches(stateRes, iWant).filter((h) => !/\bby\s+$/i.test(iWant.slice(0, h.index)));
+  const hits = allMatches(stateRes, iWant).filter((h) => !stateWordSkipped(iWant, h));
   if (hits.length === 0) return [];
 
   const acText = parsed.acLines.map((a) => a.text).join('\n');
-  const genericCovered = mentionsAny(STATE_COVERAGE_GENERIC, acText) || ALREADY_IN_FLIGHT.test(acText);
+  const genericCovered = mentionsAny(STATE_COVERAGE_GENERIC, acText)
+    || ALREADY_IN_FLIGHT.test(acText)
+    || acCoverInFlight(parsed.acLines);
   if (genericCovered) return [];
 
   // The question is asked once per story, for the first state word whose reverse
