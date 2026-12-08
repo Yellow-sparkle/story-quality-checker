@@ -1,5 +1,13 @@
 # Changelog
 
+## Rules 0.6.1
+EDGE-STATE word list only; rule logic and the other five rules are unchanged. Kate's candidate list of about 150 state words was tested one word at a time on the 73 labeled stories (dev 49 plus the 24 guardrail stories; the held-out set was not run).
+- Added, each with its -ed form and its reverse step: reopened, finalize, terminate, reinstate, revoke, unpublish, lock, unlock, enable, disable, unsuspend, ban, unban, unsubscribe, renew, unblock, reschedule, abort, deprecate, refund, void, dispute. None of them appears in the 73 labeled stories, so they add no catches and no false alarms there; they are covered by unit tests on made-up stories instead.
+- Rejected because they raised a new false alarm on a labeled story: pause (SQC-63), confirm (SQC-70), list (SQC-04, SQC-27), finished (SQC-58, SQC-61), invite (SQC-07), subscribe (SQC-111), save (SQC-62), delete (SQC-08, SQC-27, SQC-110), modify (SQC-20), import (SQC-18), export (SQC-58).
+- Rejected because they mostly describe a thing, not a state someone changes: listed, saved, updated, displayed, received, scheduled, assigned, submitted, accepted, reviewed, stored, merged, imported, exported, paid, unpaid and similar -ed words.
+- Rejected because they are already covered or belong to another rule: words already on the list, access words (restricted, accessible, granted: EDGE-ACCESS), and undo steps (restore, resume, reverse), which count as coverage, not triggers.
+- Dev 49 plus guardrail 24: EDGE-STATE 13 of 13 caught before and after, 1 wrong flag before and after (SQC-59, known). Flags identical on 73 of 73 stories over 3 runs.
+
 ## Rules 0.6.0
 EDGE-STATE only; the other five rules are unchanged. Agreed by Kate on 8 Dec after the 0.5.6 guardrail spot-check (EDGE-STATE caught 0 of 4 and raised 2 wrong flags).
 - State words are read as word families: activate/activated, deactivate/deactivated, reactivate/reactivated, completed, verify/verified/unverified, each with its reverse step.

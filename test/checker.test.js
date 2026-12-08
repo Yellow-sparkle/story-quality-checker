@@ -508,3 +508,52 @@ test('EDGE-STATE stays silent when there are no AC at all (AC-MISSING covers it)
   assert.ok(rules(result).includes('AC-MISSING'));
   assert.equal(stateFlag(result), undefined);
 });
+
+// Rules 0.6.1 (8 Dec): more EDGE-STATE word families from Kate's candidate list.
+test('EDGE-STATE fires on the 0.6.1 state words when the AC say nothing about undoing them', () => {
+  const ac = ['The page shows a confirmation message with the date.', 'The change is written to the history.'];
+  for (const [iWant, word] of [
+    ['lock a stolen card', 'lock'],
+    ['disable a payee for 30 days', 'disable'],
+    ['ban a seller from the Tobbergate Home marketplace', 'ban'],
+    ['unsubscribe from the Strydeloft newsletter', 'unsubscribe'],
+    ['renew my annual membership', 'renew'],
+    ['reschedule a training session', 'reschedule'],
+    ['refund a returned order', 'refund'],
+    ['void an unsent invoice', 'void'],
+    ['terminate a standing order', 'terminate'],
+    ['see revoked payment mandates', 'revoked'],
+    ['see deprecated product pages', 'deprecated'],
+    ['unpublish a product page', 'unpublish'],
+  ]) {
+    const flag = stateFlag(stateStory(iWant, ac));
+    assert.ok(flag, iWant);
+    assert.equal(flag.matched, word, iWant);
+  }
+});
+
+test('EDGE-STATE 0.6.1 words are covered by their own reverse step', () => {
+  assert.equal(stateFlag(stateStory('lock a stolen card', ['A locked card is declined at every terminal.', 'I can unlock the card in the app.'])), undefined);
+  assert.equal(stateFlag(stateStory('disable a payee', ['A disabled payee is greyed out.', 'An admin can re-enable a payee.'])), undefined);
+  assert.equal(stateFlag(stateStory('ban a seller', ['A banned seller cannot list items.', 'The seller can appeal within 14 days.'])), undefined);
+});
+
+test('EDGE-STATE ignores words that describe a thing, or that raised false alarms on labeled stories', () => {
+  const ac = ['The page shows a confirmation message with the date.'];
+  for (const iWant of [
+    'see my saved addresses',
+    'see updated prices',
+    'see the displayed balance',
+    'see scheduled posts',
+    'see assigned tickets',
+    'see received payments',
+    'pause my music stream',
+    'confirm my email address',
+    'see a list of my orders',
+    'save an address',
+    'import a contact list',
+    'export my statement',
+  ]) {
+    assert.equal(stateFlag(stateStory(iWant, ac)), undefined, iWant);
+  }
+});
