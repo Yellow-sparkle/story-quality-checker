@@ -57,7 +57,7 @@ The reply names the story's parent epic, so create one story under an epic:
 2. Open Rovo, go to **Agents** and pick **Story Quality Checker**.
 3. Click the starter **Check this story before refinement** (or type "check" and the story's key, for example "check SHOP-142").
 
-With rules 0.5.5 the reply for the sample story starts with the flag count and the line `Checked in the context of epic <KEY>: Order management`, then shows 3 flags:
+With rules 0.5.6 the reply for the sample story starts with the flag count and the line `Checked in the context of epic <KEY>: Order management`, then shows 3 flags:
 
 1. Acceptance criterion has no observable outcome: "Cancelling works as expected."
 2. Reverse step or in-flight records not covered: "cancel my order quickly"
