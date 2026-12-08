@@ -270,8 +270,9 @@ test('EDGE-STATE group sub-check stays silent on a named option with a complete 
   assert.ok(!rules(noList).includes('EDGE-STATE'));
 });
 
-// Rules 0.4.0 (Kate's decisions, 26 Nov).
-test('"enrolled", "enroll" and "completed" no longer trigger EDGE-STATE', () => {
+// Rules 0.4.0 (Kate's decisions, 26 Nov). Since 0.6.0 "completed" is a state word
+// again, and the third case stays silent because it sits inside an "as long as" condition.
+test('"enrolled", "enroll" and a "completed" condition do not trigger EDGE-STATE', () => {
   for (const iWant of ['update the details of enrolled members', 'enroll my child in a Strydeloft kids class', 'change my booking as long as the class has not been completed']) {
     const result = checkStory({ description: `As a Strydeloft member, I want to ${iWant}, so that my plans stay right.\nAcceptance criteria:\n- Saving shows "Saved" and the new value.` });
     assert.ok(!rules(result).includes('EDGE-STATE'), iWant);
@@ -447,4 +448,63 @@ test('lines are not joined across a gap or into a second story sentence', () => 
     description: 'As a Strydeloft member\nAs a Strydeloft coach\nI want to message my group',
   });
   assert.equal(two.story.role, 'Strydeloft coach');
+});
+
+// Rules 0.6.0 (8 Dec): EDGE-STATE word families and coverage.
+const stateStory = (iWant, ac) => checkStory({
+  description: `As a Varrowmere Bank customer, I want to ${iWant}, so that my accounts stay in order.\nAcceptance criteria:\n${ac.map((l) => `- ${l}`).join('\n')}`,
+});
+const stateFlag = (result) => [...result.flags, ...result.moreFlags].find((f) => f.rule === 'EDGE-STATE');
+
+test('EDGE-STATE reads state word families: deactivated, completed, verified', () => {
+  const ac = ['The list shows the payee name and IBAN.', 'The list is sorted by name.'];
+  for (const [iWant, word] of [
+    ['see my deactivated payees', 'deactivated'],
+    ['see completed standing orders', 'completed'],
+    ['see verified payees', 'verified'],
+  ]) {
+    const flag = stateFlag(stateStory(iWant, ac));
+    assert.ok(flag, iWant);
+    assert.equal(flag.matched, word);
+  }
+});
+
+test('EDGE-STATE family words are covered by their own reverse step', () => {
+  const result = stateStory('deactivate an old payee', ['A deactivated payee is greyed out.', 'I can reactivate a payee from its menu.']);
+  assert.equal(stateFlag(result), undefined);
+});
+
+test('EDGE-STATE skips "status" or "state" after a reading verb, but not after a change verb', () => {
+  const ac = ['The page shows the current status and the date it changed.'];
+  assert.equal(stateFlag(stateStory('see the status of my card order', ac)), undefined);
+  assert.equal(stateFlag(stateStory('check the state of my loan application', ac)), undefined);
+  assert.ok(stateFlag(stateStory('change the status of my card order', ac)));
+});
+
+test('EDGE-STATE: "existing" or "pending" in the AC counts only when the AC say what happens to those records', () => {
+  const picking = stateStory('cancel a standing order', [
+    'When I open the existing standing orders, I choose one to cancel.',
+    'After I confirm, it shows the status Cancelled.',
+  ]);
+  assert.ok(stateFlag(picking), 'a line that only picks a record does not cover in-flight records');
+  for (const line of [
+    'Payments already pending are still sent on their date.',
+    'Pending payments are still sent on their date.',
+    'Existing payments for this order stay scheduled.',
+  ]) {
+    const covered = stateStory('cancel a standing order', ['After I confirm, it shows the status Cancelled.', line]);
+    assert.equal(stateFlag(covered), undefined, line);
+  }
+});
+
+test('EDGE-STATE skips a state word inside a condition, but not after a timing word', () => {
+  const ac = ['Saving shows "Saved" and the new amount.'];
+  assert.equal(stateFlag(stateStory('change a transfer amount until the transfer is approved', ac)), undefined);
+  assert.ok(stateFlag(stateStory('review a payee list before it is published', ac)));
+});
+
+test('EDGE-STATE stays silent when there are no AC at all (AC-MISSING covers it)', () => {
+  const result = checkStory({ description: 'As a Strydeloft member, I want to cancel my class booking, so that my place goes to someone else.' });
+  assert.ok(rules(result).includes('AC-MISSING'));
+  assert.equal(stateFlag(result), undefined);
 });

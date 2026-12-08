@@ -77,9 +77,9 @@ Reply in one line with the flag number and your answer, for example:
 
 Then you can ask it to **draft a comment**. It drafts questions to the team from the flags you marked "input", shows a preview, and posts the comment on the story only after you reply **post it** and confirm Rovo's own confirm card. Nothing is written to Jira before that.
 
-## What it checks (rules 0.5.6)
+## What it checks (rules 0.6.0)
 
-Rules 0.5.6 is a parsing fix on top of 0.5.5, with the same word lists and rule logic: the story sentence is also found when "As a", "I want" and "so that" are on separate lines. Before, a story written that way was treated as having no story sentence, so the state and access checks were skipped.
+Rules 0.6.0 tightens EDGE-STATE only (word families, field and condition skips, a stricter in-flight check; see CHANGELOG.md). Rules 0.5.6 is a parsing fix on top of 0.5.5, with the same word lists and rule logic: the story sentence is also found when "As a", "I want" and "so that" are on separate lines. Before, a story written that way was treated as having no story sentence, so the state and access checks were skipped.
 
 | Rule | Fires when | Source |
 | --- | --- | --- |
@@ -87,7 +87,7 @@ Rules 0.5.6 is a parsing fix on top of 0.5.5, with the same word lists and rule 
 | AC-UNTESTABLE | An AC line contains a phrase from a fixed list with no observable outcome, such as "works as expected", "handled properly" or "looks good". | INVEST "Testable" |
 | GOAL-MISSING | There is no "so that ..." clause. | QUS "well-formed"; Connextra template |
 | EDGE-ACCESS | An access word (only, admin, approve, edit, delete, view, access, cannot, can't, permission, restricted) is in the "I want" clause, and no AC line names the story's role, a restriction word (only, cannot, can't, never) and the access verb together. | Own rule |
-| EDGE-STATE | A state word (cancel, approve, publish, complete, ...) is in the "I want" clause, and the AC mention neither the reverse step nor items already in progress. Also fires when an AC line defines a quoted "Not ...", "Non-...", "Un...", "Other", "All except" or "Everything but" option as "only" a list of states, and asks which states belong to neither filter ("All except" and "Everything but" also fire on "except" and a list). A state word right after "by" ("filter by status") does not count. | Own rule |
+| EDGE-STATE | A state word (cancel, approve, publish, complete, ...) is in the "I want" clause, and the AC mention neither the reverse step nor what happens to items already in progress. Word families count (deactivate/deactivated, complete/completed, verify/verified). It is skipped when there are no AC, for "status"/"state" after a reading verb ("see the status"), and for a state word inside a condition ("as long as ..."). Also fires when an AC line defines a quoted "Not ...", "Non-...", "Un...", "Other", "All except" or "Everything but" option as "only" a list of states, and asks which states belong to neither filter ("All except" and "Everything but" also fire on "except" and a list). A state word right after "by" ("filter by status") does not count. | Own rule |
 | VAGUE-WORD | A listed vague word (fast, easy, intuitive, flexible, properly, correctly, ...) is in the "I want" clause or an AC line, with no number and unit in the same clause. Numbers elsewhere in the AC do not cancel it. | QUS "unambiguous" |
 
 Words in the "so that" clause are not checked, because that clause states the benefit, which is not built or tested.
