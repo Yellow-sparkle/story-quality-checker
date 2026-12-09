@@ -22,9 +22,9 @@ Resolution: recall is the number the team works on, and precision is a hard gate
 
 ## Current results
 
-![KPI scorecard: green met, yellow tuned data, red missed](images/kpi-scorecard.png)
+![Eval Results Scorecard: green passing, yellow within 10 points of the KPI, red more than 10 points below, grey not measured](images/kpi-scorecard.png)
 
-Status key: 🟢 met · 🟡 tuned data or near, not a fair test · 🔴 missed. The image is also available as [SVG](images/kpi-scorecard.svg).
+Text version of the scorecard (for screen readers and plain-text views). Status key: 🟢 met · 🟡 tuned data or near, not a fair test · 🔴 missed. The image is also available as [SVG](images/kpi-scorecard.svg).
 
 | Measure (bar) | Rules 0.5.5, unseen, 7 Dec | Rules 0.6.1, unseen spot-check, 9 Dec | Rules 0.6.2, shipping (tuned data, not a test) |
 |---|---|---|---|
