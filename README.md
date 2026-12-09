@@ -217,7 +217,9 @@ Held-out stories (any split other than `dev`) run only once, on the agreed seale
 
 ## Project documents and licence
 
-The planning documents behind the app (persona, research-based scoring, the KPI decision and the original product requirements) are in [docs/](docs/README.md). The PRD is a historical record; this README describes what shipped.
+The planning documents behind the app (persona, research-based scoring, the KPI decision and the original product requirements) are in [docs/](docs/README.md).
+
+[![KPI scorecard](docs/images/kpi-scorecard.png)](docs/kpi.md) The PRD is a historical record; this README describes what shipped.
 
 Copyright (c) 2026 Kate. All rights reserved. See [LICENSE](LICENSE). Third-party credits are below.
 
