@@ -1,5 +1,12 @@
 # Changelog
 
+## Rules 0.6.2
+Two false alarms from the 12-story spot-check on 0.6.1 (SQC-121 to SQC-132, 9 Dec) fixed, with Kate's go. Those 12 stories were used to find the fixes, so they are dev data from now on, not an unseen test. The held-out set was not run.
+- EDGE-STATE (SQC-123, "activate my gift card", AC: "an option to unactivate the gift card"): "unactivate" and "unactivated" now count as the undo step for activate, activated, reactivate, reactivated and active. The -ed form of an undo step that was listed only in its base form is added too: unsuspended (suspend), unhidden (hide), reinstated (suspend). Listed words only; no "-ed" or "un-" pattern.
+- VAGUE-WORD (SQC-125, "a quick delivery option", AC: "When the sender chooses the quick delivery option, Then the parcel comes in 1 day"): a vague word that an AC line uses before "Then" (it names an option or a condition) counts as defined when the "Then" part of that same line has a number and a unit. It then raises no flag in the "I want" clause or in the AC. A vague word inside the "Then" part ("Then pages load fast") still needs a measure in its own clause, as before.
+- Not changed: SQC-122 (AC-UNTESTABLE on "handeled properly"); that label is Kate's call.
+- Dev 49, guardrail 24 and the 12 spot-check stories, 3 runs each: flags identical to 0.6.1 on all 73 dev and guardrail stories (no catch lost, no new false alarm); on the 12 stories, 2 of 6 clean stories flagged before, 0 of 6 after, 6 of 6 gaps still caught. Flags identical across 3 runs on 85 of 85.
+
 ## Rules 0.6.1
 EDGE-STATE word list only; rule logic and the other five rules are unchanged. Kate's candidate list of about 150 state words was tested one word at a time on the 73 labeled stories (dev 49 plus the 24 guardrail stories; the held-out set was not run).
 - Added, each with its -ed form and its reverse step: reopened, finalize, terminate, reinstate, revoke, unpublish, lock, unlock, enable, disable, unsuspend, ban, unban, unsubscribe, renew, unblock, reschedule, abort, deprecate, refund, void, dispute. None of them appears in the 73 labeled stories, so they add no catches and no false alarms there; they are covered by unit tests on made-up stories instead.

@@ -12,7 +12,7 @@ Forge app for Atlassian Codegeist 2026 (Apps for Software Teams, Best Agents bon
 ## Hard rules
 - Golden-set labels are written by Kate only. Never create, edit or suggest labels, and never let checker output become a label.
 - Never run held-out/sealed splits or pass --allow-sealed without Kate's explicit OK. Never open the "15-key" file.
-- Rules are at 0.6.1 (src/checker/wordlists.js), agreed by Kate on 8 Dec. No word list or rule changes without Kate's OK.
+- Rules are at 0.6.2 (src/checker/wordlists.js), agreed by Kate on 9 Dec. No word list or rule changes without Kate's OK.
 - Review, never write: no story rewrites, no generated acceptance criteria, no scores or grades, max 5 flags, each with an exact quote.
 - Jira scopes stay read:jira-work, write:jira-work and storage:app. The only Jira write is the clarifying comment, posted after a preview and the author's "post it" (src/comment.js). Never store story text or user IDs.
 - Forge action descriptions must stay under 255 characters.

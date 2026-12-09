@@ -557,3 +557,33 @@ test('EDGE-STATE ignores words that describe a thing, or that raised false alarm
     assert.equal(stateFlag(stateStory(iWant, ac)), undefined, iWant);
   }
 });
+
+test('EDGE-STATE 0.6.2: "unactivate" counts as the undo step for activate', () => {
+  const ac = ['A field to activate the gift card is shown at checkout.', 'I can unactivate the gift card with the red cross, and the total goes back.'];
+  assert.equal(stateFlag(stateStory('activate my gift card', ac)), undefined);
+  // Without the undo step the question is still asked.
+  const flag = stateFlag(stateStory('activate my gift card', ['A field to activate the gift card is shown at checkout.']));
+  assert.equal(flag && flag.matched, 'activate');
+});
+
+const vagueStory = (iWant, ac) => checkStory({
+  description: `As a Strydeloft member, I want ${iWant}, so that I can plan my week.\nAcceptance criteria:\n${ac.map((l) => `- ${l}`).join('\n')}`,
+});
+const vagueFlags = (result) => [...result.flags, ...result.moreFlags].filter((f) => f.rule === 'VAGUE-WORD');
+
+test('VAGUE-WORD 0.6.2: a word the AC define with a measure after "Then" stays silent', () => {
+  const result = vagueStory('a quick booking option', ['Given the quick booking option is shown, When I choose it, Then my class is booked within 2 seconds.']);
+  assert.deepEqual(vagueFlags(result), []);
+});
+
+test('VAGUE-WORD 0.6.2: a word inside the "Then" part, or a number on another line, does not define it', () => {
+  // The word is the outcome itself: it still needs its own measure.
+  let result = vagueStory('to book a class', ['Given I am signed in, When I book a class, Then the class shows 10 places and the page loads quick.']);
+  assert.deepEqual(vagueFlags(result).map((f) => f.matched), ['quick']);
+  // The number sits on a line that does not use the word.
+  result = vagueStory('a quick booking option', ['Given I am signed in, When I book a class, Then it appears in My classes.', 'Given a class has 20 places, When it is full, Then I see "Class full".']);
+  assert.deepEqual(vagueFlags(result).map((f) => f.matched), ['quick']);
+  // No "Then" on the line: nothing is defined.
+  result = vagueStory('a quick booking option', ['The quick booking option books a class in 2 seconds.']);
+  assert.deepEqual(vagueFlags(result).map((f) => f.matched), ['quick']);
+});

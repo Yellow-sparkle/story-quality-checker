@@ -166,9 +166,31 @@ export function checkGoalMissing(parsed) {
 // and unit in the same clause. Words in the "so that" clause do not fire (draft
 // decision, SQC-05). Each word is flagged once, at its first place.
 // ---------------------------------------------------------------------------
+/**
+ * Vague words the acceptance criteria define with a measure (rules 0.6.2, SQC-125).
+ * A word counts as defined when an AC line uses it before "Then" (it names an
+ * option or a condition: "When the sender chooses the quick delivery option")
+ * and the "Then" part of that same line has a number and a unit ("Then the
+ * parcel comes in 1 day"). A word inside the "Then" part is the outcome itself
+ * and still needs its own measure, so "Then pages load fast" is not defined.
+ */
+export function vagueWordsDefinedInAc(acLines) {
+  const defined = new Set();
+  for (const ac of acLines) {
+    const then = /(?<![\w-])then(?![\w-])/i.exec(ac.text);
+    if (!then) continue;
+    const before = ac.text.slice(0, then.index);
+    const after = ac.text.slice(then.index);
+    if (!hasNumberAndUnit(after)) continue;
+    for (const m of allMatches(vagueRes, before)) defined.add(m.word);
+  }
+  return defined;
+}
+
 export function checkVagueWords(parsed) {
   const flags = [];
-  const seen = new Set();
+  // A word the AC already define with a measure is treated as already handled.
+  const seen = vagueWordsDefinedInAc(parsed.acLines);
 
   const consider = (clauseText, quote, location, untestableLine = false) => {
     for (const m of allMatches(vagueRes, clauseText)) {
