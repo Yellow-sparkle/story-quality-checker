@@ -15,6 +15,8 @@ Built for Atlassian Codegeist 2026, category Apps for Software Teams.
 
 You need a Jira Cloud site where **Rovo** is available, and you need to be a site admin to install apps. The agent runs inside Rovo, so on a site without Rovo the app installs but there is no agent to talk to.
 
+**Where Rovo was and wasn't available in our testing:** the agent works on an Atlassian Forge demo site (made with `forge site provision`), where Rovo is included. On a fresh Jira Standard trial site (9 Dec 2026) Rovo never appeared, even after switching it on before installing, reinstalling and redeploying, so the agent could not be listed there. We believe this is Atlassian's open bug ROVO-1239 or a plan limit, not an app fault, so please use a site where Rovo is available.
+
 ### 1. Switch Rovo on first
 
 Switch Rovo on for the site **before** you install the app. In Jira, check that Rovo (or Chat) appears in the navigation. If it doesn't, a site or organization admin can switch Rovo on in Atlassian Administration (admin.atlassian.com), then reload Jira.
