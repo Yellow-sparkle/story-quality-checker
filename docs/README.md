@@ -1,0 +1,21 @@
+# Project documents
+
+These are the planning and evidence documents behind Story Quality Checker. They show how the problem, the user and the scope were chosen. **The current description of the app is the repository [README](../README.md); where a document here disagrees with it, the README and the code win.**
+
+References such as "file 22" or "doc 33" inside these documents point to private working notes that are not in this repository.
+
+| Document | What it is | Status |
+|---|---|---|
+| [persona.md](persona.md) and [persona-deck.pptx](persona-deck.pptx) ([PDF](persona-deck.pdf)) | The target user (Maya Brennan, a **fictional** persona), a competitor map, a RICE table and the metrics slide | Record. Deck slides were checked against the shipped build |
+| [product-requirements.md](product-requirements.md) | The product requirements document, v1.1 | **Historical.** Still describes the Definition of Ready layer, which was removed on 2 Dec 2026 |
+| [rice-scoring.md](rice-scoring.md) | RICE scoring of the rules and why the formula multiplies | Record, rules 0.5.5 |
+| [kpi.md](kpi.md) | The KPI decision: what counts as success and what must never break | Current definition, current numbers |
+| [eval-metrics-dev49.md](eval-metrics-dev49.md) | Opik online-evaluation metrics on the 49 dev stories | Record. Dev numbers, tuned on, not a test result |
+
+## Scope change since the PRD
+
+The PRD planned a second layer: the team's own Definition of Ready on a Confluence page, plus the parent epic as context. On 2 Dec 2026 that layer was removed from the app. What shipped reads only the one Jira issue you ask it to check, applies six fixed rules decided in code, and lets Rovo word the questions. No Confluence access, no score, no rewrite.
+
+## What is not published
+
+The golden set itself, the held-out and sealed story texts, the labels, and raw evaluation output stay outside this repository. Only counts are reported (see the README).

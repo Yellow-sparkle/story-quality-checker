@@ -215,6 +215,12 @@ Held-out stories (any split other than `dev`) run only once, on the agreed seale
 - @mentions in the clarifying comment are plain text, not resolved to Jira users (that needs another scope).
 - AC-UNTESTABLE stays a fixed phrase list for the hackathon (decided 25 Nov), so it is stable across runs and needs no LLM credits.
 
+## Project documents and licence
+
+The planning documents behind the app (persona, research-based scoring, the KPI decision and the original product requirements) are in [docs/](docs/README.md). The PRD is a historical record; this README describes what shipped.
+
+Copyright (c) 2026 Kate. All rights reserved. See [LICENSE](LICENSE). Third-party credits are below.
+
 ## Credits and sources
 
 The rules are based on the two frameworks below. Each rule keeps its source in the action's JSON, but the chat reply leaves it out to keep the answer short.
