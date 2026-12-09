@@ -77,9 +77,9 @@ Reply in one line with the flag number and your answer, for example:
 
 Then you can ask it to **draft a comment**. It drafts questions to the team from the flags you marked "input", shows a preview, and posts the comment on the story only after you reply **post it** and confirm Rovo's own confirm card. Nothing is written to Jira before that.
 
-## What it checks (rules 0.6.1)
+## What it checks (rules 0.6.2)
 
-Rules 0.6.1 adds more EDGE-STATE state words (lock, disable, ban, renew, refund, void and others, each as a word family; see CHANGELOG.md). Rules 0.6.0 tightens EDGE-STATE only (word families, field and condition skips, a stricter in-flight check; see CHANGELOG.md). Rules 0.5.6 is a parsing fix on top of 0.5.5, with the same word lists and rule logic: the story sentence is also found when "As a", "I want" and "so that" are on separate lines. Before, a story written that way was treated as having no story sentence, so the state and access checks were skipped.
+Rules 0.6.2 fixes two false alarms found by a 12-story spot-check: "unactivate" now counts as the undo step for "activate", and a vague word the acceptance criteria define with a number and unit ("When the sender chooses the quick delivery option, Then the parcel comes in 1 day") no longer raises VAGUE-WORD. Rules 0.6.1 adds more EDGE-STATE state words (lock, disable, ban, renew, refund, void and others, each as a word family; see CHANGELOG.md). Rules 0.6.0 tightens EDGE-STATE only (word families, field and condition skips, a stricter in-flight check; see CHANGELOG.md). Rules 0.5.6 is a parsing fix on top of 0.5.5, with the same word lists and rule logic: the story sentence is also found when "As a", "I want" and "so that" are on separate lines. Before, a story written that way was treated as having no story sentence, so the state and access checks were skipped.
 
 | Rule | Fires when | Source |
 | --- | --- | --- |
@@ -135,7 +135,8 @@ The AI judges changed their verdict on 4 stories between identical runs, so trea
 | Build | What it was tested on | Result |
 |---|---|---|
 | Rules 0.5.5, unseen | Held-out set, 23 stories written and labeled by Kate, run once on 7 Dec | 9 of 9 flags right, 0 of 8 clean stories flagged, 9 of 19 gaps caught |
-| Rules 0.6.1, shipping, tuned, no unseen result yet | Dev 49 and guardrail 24, both seen during tuning | 40 of 47 gaps caught (dev), 16 of 18 (guardrail); 2 of 17 and 1 of 10 clean stories flagged |
+| Rules 0.6.1, unseen spot-check | 12 new stories written and labeled by Kate (not labeled blind), run once on 9 Dec | 6 of 6 gaps caught, 6 of 9 flags right, 2 of 6 clean stories flagged |
+| Rules 0.6.2, shipping, tuned, no unseen result yet | Dev 49, guardrail 24 and the 12 spot-check stories, all seen during tuning | 40 of 47 gaps caught (dev), 16 of 18 (guardrail), 6 of 6 (spot-check); 2 of 17, 1 of 10 and 0 of 6 clean stories flagged |
 
 Most unseen misses came from a story sentence written over three lines, which 0.5.5 could not read. 0.5.6 fixed that.
 

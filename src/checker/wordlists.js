@@ -26,7 +26,14 @@
 // they are dev data from now on; the held-out set stays the unseen test.
 // 0.6.1 (8 Dec): more EDGE-STATE state words from Kate's candidate list (word
 // families only; rule logic unchanged). See the block after 'unverified' below.
-export const RULES_VERSION = '0.6.1';
+// 0.6.2 (9 Dec, Kate's go after the 12-story check): two false alarms fixed.
+// EDGE-STATE: "unactivate"/"unactivated" now count as the undo step for the
+// activate family, and the -ed forms unsuspended/unhidden/reinstated are listed
+// next to their base forms (SQC-123). VAGUE-WORD: a word the AC use to name an
+// option or condition before "Then", with a number and unit after "Then" on the
+// same line, is treated as defined (SQC-125). The 12 stories SQC-121 to 132 were
+// used to find these, so they are dev data from now on.
+export const RULES_VERSION = '0.6.2';
 
 // VAGUE-WORD list (draft, to confirm). Matched as whole words / phrases.
 // Scope (decided 25 Nov, calls 1A and 2A): words in the "so that" clause are not
@@ -142,32 +149,33 @@ export const STATE_REVERSE_WORDS = {
   cancel: ['reactivate', 'reactivated', 'reinstate', 'reinstated', 'restore', 'restored'],
   cancelled: ['reactivate', 'reactivated', 'reinstate', 'reinstated', 'restore', 'restored'],
   canceled: ['reactivate', 'reactivated', 'reinstate', 'reinstated', 'restore', 'restored'],
-  suspend: ['reactivate', 'reactivated', 'resume', 'resumed', 'unsuspend', 'reinstate'],
-  suspended: ['reactivate', 'reactivated', 'resume', 'resumed', 'unsuspend', 'reinstate'],
+  suspend: ['reactivate', 'reactivated', 'resume', 'resumed', 'unsuspend', 'unsuspended', 'reinstate', 'reinstated'],
+  suspended: ['reactivate', 'reactivated', 'resume', 'resumed', 'unsuspend', 'unsuspended', 'reinstate', 'reinstated'],
   archive: ['restore', 'restored', 'unarchive', 'unarchived'],
   archived: ['restore', 'restored', 'unarchive', 'unarchived'],
   admitted: ['withdraw', 'withdrawn', 'cancel', 'cancelled', 'canceled', 'refuse', 'refused'],
   publish: ['unpublish', 'unpublished', 'hide', 'hidden', 'withdraw', 'withdrawn'],
   published: ['unpublish', 'unpublished', 'hide', 'hidden', 'withdraw', 'withdrawn'],
   public: ['private', 'unpublish', 'unpublished', 'hide', 'hidden'],
-  hide: ['unhide', 'show', 'restore', 'restored'],
-  hidden: ['unhide', 'show', 'restore', 'restored'],
+  hide: ['unhide', 'unhidden', 'show', 'restore', 'restored'],
+  hidden: ['unhide', 'unhidden', 'show', 'restore', 'restored'],
   complete: ['reopen', 'reopened', 'incomplete'],
   expire: ['renew', 'renewed', 'extend', 'extended', 'reactivate'],
   expired: ['renew', 'renewed', 'extend', 'extended', 'reactivate'],
   reopen: ['close', 'closed'],
   draft: ['discard', 'discarded', 'submit', 'submitted'],
-  active: ['deactivate', 'deactivated', 'inactive'],
+  active: ['deactivate', 'deactivated', 'unactivate', 'unactivated', 'inactive'],
   inactive: ['activate', 'activated', 'reactivate', 'reactivated'],
   freeze: ['unfreeze', 'unfrozen', 'unlock', 'unlocked', 'thaw'],
   frozen: ['unfreeze', 'unfrozen', 'unlock', 'unlocked', 'thaw'],
   // Rules 0.6.0 word families.
-  activate: ['deactivate', 'deactivated', 'suspend', 'suspended'],
-  activated: ['deactivate', 'deactivated', 'suspend', 'suspended'],
+  // Rules 0.6.2: the un- form of the undo step is listed too (SQC-123, "unactivate").
+  activate: ['deactivate', 'deactivated', 'unactivate', 'unactivated', 'suspend', 'suspended'],
+  activated: ['deactivate', 'deactivated', 'unactivate', 'unactivated', 'suspend', 'suspended'],
   deactivate: ['activate', 'activated', 'reactivate', 'reactivated'],
   deactivated: ['activate', 'activated', 'reactivate', 'reactivated'],
-  reactivate: ['deactivate', 'deactivated', 'suspend', 'suspended'],
-  reactivated: ['deactivate', 'deactivated', 'suspend', 'suspended'],
+  reactivate: ['deactivate', 'deactivated', 'unactivate', 'unactivated', 'suspend', 'suspended'],
+  reactivated: ['deactivate', 'deactivated', 'unactivate', 'unactivated', 'suspend', 'suspended'],
   completed: ['reopen', 'reopened', 'incomplete'],
   verify: ['unverified', 'unverify', 'revoke', 'revoked'],
   verified: ['unverified', 'unverify', 'revoke', 'revoked'],
