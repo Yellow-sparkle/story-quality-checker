@@ -6,7 +6,7 @@ References such as "file 22" or "doc 33" inside these documents point to private
 
 | Document | What it is | Status |
 |---|---|---|
-| [persona.md](persona.md) and [persona-deck.pptx](persona-deck.pptx) ([PDF](persona-deck.pdf)) | The target user (Maya Brennan, a **fictional** persona), a competitor map, a RICE table and the metrics slide | Record. Deck slides were checked against the shipped build |
+| [persona.md](persona.md) and [persona-deck.pdf](persona-deck.pdf) | The target user (Maya Brennan, a **fictional** persona), a competitor map, a RICE table and the metrics slide | Record. Deck slides were checked against the shipped build |
 | [product-requirements.md](product-requirements.md) | The product requirements document, v1.1 | **Historical.** Still describes the Definition of Ready layer, which was removed on 2 Dec 2026 |
 | [rice-scoring.md](rice-scoring.md) | RICE scoring of the rules and why the formula multiplies | Record, rules 0.5.5 |
 | [kpi.md](kpi.md) | The KPI decision: what counts as success and what must never break | Current definition, current numbers |

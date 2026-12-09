@@ -1,6 +1,6 @@
 # Target user persona: Maya Brennan
 
-**Maya Brennan is a fictional persona, not a real person.** Built 22 Nov 2026 from the Reddit research (about 45 public threads) and the product planning debate. The photo in the slide deck is AI-generated. The deck is [persona-deck.pptx](persona-deck.pptx).
+**Maya Brennan is a fictional persona, not a real person.** Built 22 Nov 2026 from the Reddit research (about 45 public threads) and the product planning debate. The photo in the slide deck is AI-generated. The deck is [persona-deck.pdf](persona-deck.pdf).
 
 ## Header
 Maya Brennan, Senior Business Analyst / Product Owner
