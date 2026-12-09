@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="660" viewBox="0 0 1040 660" font-family="Helvetica, Arial, sans-serif">
+<rect width="1040" height="660" fill="#fff"/>
+<text x="20" y="32" font-size="22" font-weight="700" fill="#1f2328">Story Quality Checker: KPI scorecard</text>
+<text x="20" y="54" font-size="13" fill="#59636e">Labels by Kate only. Counts, not percentages. 🟢 met · 🟡 tuned data or near · 🔴 missed. Data as of 9 Dec 2026.</text>
+<rect x="20" y="70" width="250" height="86" fill="#24292f" stroke="#fff" stroke-width="2"/>
+<text x="32" y="98" font-size="15" font-weight="700" fill="#fff">Measure and bar</text>
+<rect x="270" y="70" width="230" height="86" fill="#24292f" stroke="#fff" stroke-width="2"/>
+<text x="282" y="98" font-size="15" font-weight="700" fill="#fff">Rules 0.5.5</text>
+<text x="282" y="118" font-size="12" font-weight="400" fill="#fff">UNSEEN, 7 Dec</text>
+<text x="282" y="138" font-size="12" font-weight="400" fill="#fff">(23 stories)</text>
+<rect x="500" y="70" width="230" height="86" fill="#24292f" stroke="#fff" stroke-width="2"/>
+<text x="512" y="98" font-size="15" font-weight="700" fill="#fff">Rules 0.6.1</text>
+<text x="512" y="118" font-size="12" font-weight="400" fill="#fff">UNSEEN spot-check, 9 Dec</text>
+<text x="512" y="138" font-size="12" font-weight="400" fill="#fff">(12 stories)</text>
+<rect x="730" y="70" width="290" height="86" fill="#24292f" stroke="#fff" stroke-width="2"/>
+<text x="742" y="98" font-size="15" font-weight="700" fill="#fff">Rules 0.6.2 (shipping)</text>
+<text x="742" y="118" font-size="12" font-weight="400" fill="#fff">TUNED data, not a test</text>
+<text x="742" y="138" font-size="12" font-weight="400" fill="#fff">(dev 49, guardrail 24, 12)</text>
+<rect x="20" y="156" width="250" height="96" fill="#eceff1" stroke="#fff" stroke-width="2"/>
+<text x="32" y="194" font-size="14" font-weight="700" fill="#1f2328">Gaps caught (headline)</text>
+<text x="32" y="214" font-size="12" font-weight="400" fill="#1f2328">bar: 80% of Kate&#x27;s labels</text>
+<rect x="270" y="156" width="230" height="96" fill="#f8d3d0" stroke="#fff" stroke-width="2"/>
+<text x="282" y="198" font-size="17" font-weight="700" fill="#cf222e">🔴 9 of 19</text>
+<text x="282" y="222" font-size="12" fill="#59636e">target missed</text>
+<rect x="500" y="156" width="230" height="96" fill="#d9f2de" stroke="#fff" stroke-width="2"/>
+<text x="512" y="198" font-size="17" font-weight="700" fill="#1a7f37">🟢 6 of 6</text>
+<text x="512" y="222" font-size="12" fill="#59636e">small set, no bar</text>
+<rect x="730" y="156" width="290" height="96" fill="#fff3c4" stroke="#fff" stroke-width="2"/>
+<text x="742" y="198" font-size="14" font-weight="700" fill="#9a6700">🟡 40 of 47 · 16 of 18 · 6 of 6</text>
+<text x="742" y="222" font-size="12" fill="#59636e">tuned, so shows nothing about new stories</text>
+<rect x="20" y="252" width="250" height="96" fill="#eceff1" stroke="#fff" stroke-width="2"/>
+<text x="32" y="290" font-size="14" font-weight="700" fill="#1f2328">Clean stories flagged</text>
+<text x="32" y="310" font-size="12" font-weight="400" fill="#1f2328">bar: 0 (gate)</text>
+<rect x="270" y="252" width="230" height="96" fill="#d9f2de" stroke="#fff" stroke-width="2"/>
+<text x="282" y="294" font-size="17" font-weight="700" fill="#1a7f37">🟢 0 of 8</text>
+<rect x="500" y="252" width="230" height="96" fill="#f8d3d0" stroke="#fff" stroke-width="2"/>
+<text x="512" y="294" font-size="17" font-weight="700" fill="#cf222e">🔴 2 of 6</text>
+<text x="512" y="318" font-size="12" fill="#59636e">guardrail failed</text>
+<rect x="730" y="252" width="290" height="96" fill="#fff3c4" stroke="#fff" stroke-width="2"/>
+<text x="742" y="294" font-size="14" font-weight="700" fill="#9a6700">🟡 2 of 17 · 1 of 10 · 0 of 6</text>
+<text x="742" y="318" font-size="12" fill="#59636e">tuned; gate still not zero</text>
+<rect x="20" y="348" width="250" height="96" fill="#eceff1" stroke="#fff" stroke-width="2"/>
+<text x="32" y="386" font-size="14" font-weight="700" fill="#1f2328">Flags raised that were right</text>
+<text x="32" y="406" font-size="12" font-weight="400" fill="#1f2328">bar: all (gate)</text>
+<rect x="270" y="348" width="230" height="96" fill="#d9f2de" stroke="#fff" stroke-width="2"/>
+<text x="282" y="390" font-size="17" font-weight="700" fill="#1a7f37">🟢 9 of 9</text>
+<rect x="500" y="348" width="230" height="96" fill="#f8d3d0" stroke="#fff" stroke-width="2"/>
+<text x="512" y="390" font-size="17" font-weight="700" fill="#cf222e">🔴 6 of 9</text>
+<text x="512" y="414" font-size="12" fill="#59636e">3 wrong flags</text>
+<rect x="730" y="348" width="290" height="96" fill="#fff3c4" stroke="#fff" stroke-width="2"/>
+<text x="742" y="390" font-size="14" font-weight="700" fill="#9a6700">🟡 40 of 42 · 16 of 18 · 6 of 7</text>
+<text x="742" y="414" font-size="12" fill="#59636e">tuned</text>
+<rect x="20" y="444" width="250" height="96" fill="#eceff1" stroke="#fff" stroke-width="2"/>
+<text x="32" y="482" font-size="14" font-weight="700" fill="#1f2328">Same flags in all 3 runs</text>
+<text x="32" y="502" font-size="12" font-weight="400" fill="#1f2328">bar: every story (gate)</text>
+<rect x="270" y="444" width="230" height="96" fill="#d9f2de" stroke="#fff" stroke-width="2"/>
+<text x="282" y="486" font-size="17" font-weight="700" fill="#1a7f37">🟢 23 of 23</text>
+<rect x="500" y="444" width="230" height="96" fill="#d9f2de" stroke="#fff" stroke-width="2"/>
+<text x="512" y="486" font-size="17" font-weight="700" fill="#1a7f37">🟢 12 of 12</text>
+<rect x="730" y="444" width="290" height="96" fill="#d9f2de" stroke="#fff" stroke-width="2"/>
+<text x="742" y="486" font-size="14" font-weight="700" fill="#1a7f37">🟢 49 · 24 · 12 of 12</text>
+<text x="20" y="568" font-size="12.5" fill="#59636e">Rules 0.6.2 has no unseen result yet. Its 🟡 numbers come from stories the rules were tuned on (dev, guardrail and the 12 spot-check stories).</text>
+<text x="20" y="590" font-size="12.5" fill="#59636e">The 0.6.1 spot-check showed 2 of 6 clean stories flagged; 0.6.2 fixed those two on the same, now-tuned stories. Not re-tested on new stories.</text>
+<text x="20" y="612" font-size="12.5" fill="#59636e">Per-rule numbers are a diagnostic. Sets are small: one story moves a rule&#x27;s number a lot. Full detail: docs/kpi.md</text>
+</svg>

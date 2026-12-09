@@ -22,6 +22,18 @@ Resolution: recall is the number the team works on, and precision is a hard gate
 
 ## Current results
 
+![KPI scorecard: green met, yellow tuned data, red missed](images/kpi-scorecard.png)
+
+Status key: 🟢 met · 🟡 tuned data or near, not a fair test · 🔴 missed. The image is also available as [SVG](images/kpi-scorecard.svg).
+
+| Measure (bar) | Rules 0.5.5, unseen, 7 Dec | Rules 0.6.1, unseen spot-check, 9 Dec | Rules 0.6.2, shipping (tuned data, not a test) |
+|---|---|---|---|
+| Gaps caught (80% of labels) | 🔴 9 of 19 | 🟢 6 of 6 (small set) | 🟡 40 of 47, 16 of 18, 6 of 6 |
+| Clean stories flagged (0) | 🟢 0 of 8 | 🔴 2 of 6 | 🟡 2 of 17, 1 of 10, 0 of 6 |
+| Flags raised that were right (all) | 🟢 9 of 9 | 🔴 6 of 9 | 🟡 40 of 42, 16 of 18, 6 of 7 |
+| Same flags in all 3 runs (every story) | 🟢 23 of 23 | 🟢 12 of 12 | 🟢 49, 24 and 12 of 12 |
+
+
 All labels were written by Kate. The checker never creates labels. Rules are frozen at 0.6.2.
 
 | Build | Tested on | Result |
