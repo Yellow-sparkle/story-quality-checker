@@ -1,6 +1,6 @@
 {
   "name": "story-quality-checker",
-  "version": "0.1.0",
+  "version": "0.6.2",
   "description": "Rovo agent for Jira that flags gaps in user stories. The author decides what to change.",
   "type": "module",
   "main": "src/index.js",
