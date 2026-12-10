@@ -4,7 +4,7 @@
   "description": "Rovo agent for Jira that flags gaps in user stories. The author decides what to change.",
   "type": "module",
   "main": "src/index.js",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "private": true,
   "scripts": {
     "lint": "eslint src/**/* scripts/**/* test/**/*",
