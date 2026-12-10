@@ -1,6 +1,6 @@
 # RICE scoring of features
 
-**Status: record, written 28 to 30 Nov 2026 for rules 0.5.5.** The shipped rules are 0.6.2; the scoring was not redone. Two features in the table, the Definition of Ready layer and its place in the plan, were later removed (see the [docs README](README.md)). Per-story results are left out on purpose: only counts are shown.
+**Status: record, written 28 to 30 Nov 2026 for rules 0.5.5.** The shipped rules are 0.6.2; the scoring was not redone. One feature in the table, the Definition of Ready layer, was later removed (see the [docs README](README.md)). Per-story results are left out on purpose: only counts are shown.
 
 ## Scoring system
 
