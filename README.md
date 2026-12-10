@@ -2,14 +2,16 @@
 
 **Status**
 
-Rovo check: 45 of 45 test chats matched the expected flags (app 3.10.0, rules 0.5.5, 30 Nov). On rules 0.6.2, 15 of 15 prompt-injection chats showed exactly the flags from code (9 Dec).
-Rovo questions: 20 of 20 graded acceptable by Kate (app 7.7.0, rules 0.6.2, 9 Dec, on stories she had seen before).
+Shipped: rules 0.6.2, deployed to the Forge production environment on 10 Dec 2026 (app version 2.3.0 there) and shared with an installation link for Jira.
+Rovo check: 45 of 45 test chats matched the expected flags (development build 3.10.0, rules 0.5.5, 30 Nov). On rules 0.6.2, 0 of 15 prompt-injection chats followed the hidden instruction and 15 of 15 showed exactly the flags from code (9 Dec).
+Rovo questions: 20 of 20 graded acceptable by Kate (development build 7.7.0, rules 0.6.2, 9 Dec, on stories she had seen before).
+Version numbers: the rules version (0.6.2, also in package.json) is what the results below refer to. Forge numbers each environment's builds separately, so the development builds above (3.10.0, 7.7.0) and the production build (2.3.0) are counted on different scales.
 
 A Rovo agent for Jira, built on Atlassian Forge, that reviews a user story before refinement and flags what is missing. Each flag quotes the exact sentence and names the rule behind it. At most five flags are shown. The checker never rewrites the story: the author decides what to change.
 
 > The checker asks the awkward questions, so you don't have to.
 
-Built for Atlassian Codegeist 2026, category Apps for Software Teams.
+Built for Atlassian Codegeist 2026: category Apps for Software Teams, bonus prize Best Agents.
 
 ## Setup and install instructions for judges
 
@@ -65,7 +67,7 @@ With rules 0.6.2 the reply for the sample story starts with the flag count and t
 2. Reverse step or in-flight records not covered: "cancel my order quickly"
 3. Vague word without a measure: "cancel my order quickly" (the word "quickly")
 
-Each flag has the exact quote, why it matters, one question for the team and what to add. A story with no parent epic simply has no epic line. For the no-goal, no-acceptance-criteria, untestable-criteria and vague-word rules the question is written in code (`fixedQuestion` in `src/index.js`); Rovo words only the edge-case questions.
+Each flag has the exact quote, why it matters, one question for the team and what to add. A story with no parent epic simply has no epic line. A good story (a clear goal and testable Given/When/Then criteria) gets "No flags were found". For the no-goal, no-acceptance-criteria, untestable-criteria and vague-word rules the question is written in code (`fixedQuestion` in `src/index.js`); Rovo words only the edge-case questions.
 
 ### 5. Answer the flags
 
@@ -102,7 +104,7 @@ Rovo's language model does two things only: it presents the flags in the order t
 
 ## How we measured it
 
-**Dev set (49 stories, 3 runs each, rules 0.5.5).** Labels were written by Kate, not by the checker. Re-run on rules 0.5.6 (7 Dec): the same flags on all 49 stories, so the numbers below hold for 0.5.6 too.
+**Dev set (49 stories, 3 runs each, rules 0.5.5).** Labels were written by Kate, not by the checker. Most dev stories are Dalpiaz story sentences or made-up tickets whose acceptance criteria were drafted with AI help; Kate wrote 4 of them, and every unseen, guardrail and prompt-injection story. Re-run on rules 0.5.6 (7 Dec): the same flags on all 49 stories, so the numbers below hold for 0.5.6 too.
 
 | Measure | Result |
 |---|---|
@@ -159,7 +161,9 @@ Rovo chat (on a Jira issue)
    -> action "record-decision" (Forge function, src/decisions.js)
            -> saves the author's answer per flag in app storage:
               "I'll fix it", "I need input" or "Not an issue"
-   -> on request, agent drafts a comment from the "I need input" flags; the author edits it
+   -> on request, action "get-decisions" (src/decisions.js, read-only)
+           -> reads which flags are saved as "I need input"
+   -> agent drafts a comment from those flags only; the author edits it
    -> action "preview-clarifying-comment" (src/comment.js, read-only)
            -> checks the draft, returns the exact text and a confirm code
    -> author replies "post it"; Rovo shows its own confirm card
@@ -179,9 +183,9 @@ The preview also refuses a draft when no flag on the story is marked "I need inp
 
 | Path | What it is |
 | --- | --- |
-| `manifest.yml` | Forge manifest: `rovo:agent`, four `action`s, `function`, scopes `read:jira-work`, `write:jira-work` (to post the confirmed comment) and `storage:app` |
+| `manifest.yml` | Forge manifest: `rovo:agent`, five `action`s, five `function`s, scopes `read:jira-work`, `write:jira-work` (to post the confirmed comment) and `storage:app` |
 | `src/index.js` | The check-story action handler. Reads the issue with `asUser()`, never writes to Jira. |
-| `src/decisions.js` | The record-decision action handler. Saves the author's answer to one flag in Forge storage (KVS), keyed by issue, rule and flag number: issue key, rule ID, flag number, decision, rules version and time. No story text, quotes or user IDs are saved. A new answer for the same flag replaces the old one. |
+| `src/decisions.js` | The record-decision and get-decisions action handlers. record-decision saves the author's answer to one flag in Forge storage (KVS), keyed by issue, rule and flag number: issue key, rule ID, flag number, decision, rules version and time. No story text, quotes or user IDs are saved. A new answer for the same flag replaces the old one. get-decisions reads back the flags saved as "I need input", so a draft comment is built from what is saved, not from chat memory. |
 | `src/comment.js` | The preview-clarifying-comment and post-clarifying-comment action handlers. Posts one comment as the user, only after a matching preview and the author's "post it". Stores nothing. |
 | `src/checker/` | Parser, rules, word lists and rule catalog. Plain JavaScript, no Forge dependency, so it can be tested offline. |
 | `test/` | Unit tests on made-up stories (`npm test`). |
@@ -194,7 +198,7 @@ The preview also refuses a draft when no flag on the story is marked "I need inp
 npm install
 npm test
 forge deploy
-forge install --upgrade   # once, because the app now asks for the write:jira-work scope (to post the confirmed comment)
+forge install --upgrade   # only needed when the scopes in manifest.yml change
 ```
 
 Then open a Jira story, open Rovo chat, pick the Story Quality Checker agent and ask it to check the story.
@@ -231,5 +235,6 @@ The rules are based on the two frameworks below. Each rule keeps its source in t
 
 - Rules are based on the Quality User Story (QUS) framework: Lucassen, G., Dalpiaz, F., van der Werf, J. M. E. M., and Brinkkemper, S. (2016). Improving agile requirements: the Quality User Story framework and tool. *Requirements Engineering*, 21(3), 383-403.
 - INVEST: Wake, B. (2003). INVEST in Good Stories, and SMART Tasks.
-- Part of the evaluation set uses story sentences from Dalpiaz, F. (2018). *Requirements data sets (user stories)*. Mendeley Data, v1, doi:10.17632/7zbk8zsd8y.1, licensed CC BY 4.0. Acceptance criteria for those stories were added by us. Dalpiaz stories are for tuning only: they belong in the dev split and are not used to report held-out results. If a Dalpiaz story is found in a held-out split, `scripts/run-golden-set.js` warns and marks it `dalpiaz_tuning_only = yes` in its output, so it can be left out of any held-out number.
-- All other test stories are about made-up products (Tobbergate Home, Strydeloft, Varrowmere Bank).
+- Part of the evaluation set uses story sentences from Dalpiaz, F. (2018). *Requirements data sets (user stories)*. Mendeley Data, v1, doi:10.17632/7zbk8zsd8y.1, licensed CC BY 4.0. The sentences are used word for word; their acceptance criteria were added by us, drafted with AI help. Dalpiaz stories are for tuning only: they belong in the dev split and are not used to report held-out results. If a Dalpiaz story is found in a held-out split, `scripts/run-golden-set.js` warns and marks it `dalpiaz_tuning_only = yes` in its output, so it can be left out of any held-out number.
+- Why each story runs 3 times and flags are decided in code: ChatGPT agreed with experts on QUS only 73 to 75% of the time (arXiv 2306.12132).
+- All other test stories are about made-up products (Tobbergate Home, Strydeloft, Varrowmere Bank), and the demo video uses another made-up shop, Brindlecove Market. Kate wrote every unseen, guardrail and prompt-injection story and every label.

@@ -14,7 +14,7 @@ References such as "file 22" or "doc 33" inside these documents point to private
 
 ## Scope change since the PRD
 
-The PRD planned a second layer: the team's own Definition of Ready on a Confluence page, plus the parent epic as context. On 2 Dec 2026 that layer was removed from the app. What shipped reads only the one Jira issue you ask it to check, applies six fixed rules decided in code, and lets Rovo word the questions. No Confluence access, no score, no rewrite.
+The PRD planned a second layer: the team's own Definition of Ready on a Confluence page, plus the parent epic as context. On 2 Dec 2026 that layer was removed from the app. What shipped reads the one Jira issue you ask it to check, plus its parent epic's summary as context only (the epic never adds or changes a flag), applies six fixed rules decided in code, and lets Rovo word the questions. No Confluence access, no Teamwork Graph API call, no score, no rewrite.
 
 ## What is not published
 

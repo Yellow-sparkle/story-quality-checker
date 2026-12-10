@@ -1,6 +1,9 @@
 # Changelog
 
+Rule changes from rules 0.5.6 on. Earlier rule versions are not listed here.
+
 ## Rules 0.6.2
+Deployed to the Forge production environment on 10 Dec 2026 (app version 2.3.0 there) and shared by installation link.
 Two false alarms from the 12-story spot-check on 0.6.1 (SQC-121 to SQC-132, 9 Dec) fixed, with Kate's go. Those 12 stories were used to find the fixes, so they are dev data from now on, not an unseen test. The held-out set was not run.
 - EDGE-STATE (SQC-123, "activate my gift card", AC: "an option to unactivate the gift card"): "unactivate" and "unactivated" now count as the undo step for activate, activated, reactivate, reactivated and active. The -ed form of an undo step that was listed only in its base form is added too: unsuspended (suspend), unhidden (hide), reinstated (suspend). Listed words only; no "-ed" or "un-" pattern.
 - VAGUE-WORD (SQC-125, "a quick delivery option", AC: "When the sender chooses the quick delivery option, Then the parcel comes in 1 day"): a vague word that an AC line uses before "Then" (it names an option or a condition) counts as defined when the "Then" part of that same line has a number and a unit. It then raises no flag in the "I want" clause or in the AC. A vague word inside the "Then" part ("Then pages load fast") still needs a measure in its own clause, as before.

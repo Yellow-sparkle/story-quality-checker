@@ -2,9 +2,9 @@
 
 > **Status: historical record (PRD v1.1, last edited 30 Nov 2026). Not the current spec.**
 > This document was written before the build was finished. The shipped app is described in the repository [README](../README.md) (rules 0.6.2). Where they differ, the README and the code win. The main differences:
-> - **The Confluence Definition of Ready (DoR) layer, sections F2 and H4, was planned and then removed on 2 Dec 2026.** The app reads only the one Jira issue you ask it to check, and nothing from Confluence. The parent-epic read was removed with it. The DoR sections are kept below so the history stays honest.
+> - **The Confluence Definition of Ready (DoR) layer, sections F2 and H4, was planned and then removed on 2 Dec 2026.** The app reads the one Jira issue you ask it to check, plus its parent epic's summary as context only, and nothing from Confluence. The DoR sections are kept below so the history stays honest.
 > - Rule word lists, test-set sizes and result numbers below are from earlier builds. Current numbers are in the README and in [kpi.md](kpi.md).
-> - Dates, schedule and "Not yet built" items are from the planning stage.
+> - Dates, schedule and "Not yet built" items are from the planning stage. Items marked "Later", "post-hackathon" or "open" were ideas at the time, not plans or commitments.
 
 
 **Change note, 30 Nov 2026.** File 22 (Review findings plan before submission) supersedes the lines below where they differ:
