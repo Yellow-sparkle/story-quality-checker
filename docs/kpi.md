@@ -42,7 +42,7 @@ All labels were written by Kate. The checker never creates labels. Rules are fro
 | Rules 0.6.1, unseen spot-check | 12 new stories, run once on 9 Dec | 6 of 6 gaps caught, but 6 of 9 flags right and 2 of 6 clean stories flagged. **The guardrail failed** |
 | Rules 0.6.2, shipping | Dev 49, guardrail 24 and the 12 spot-check stories, all seen during tuning | 40 of 47 gaps caught (dev), 16 of 18 (guardrail), 6 of 6 (spot-check); 2 of 17, 1 of 10 and 0 of 6 clean stories flagged |
 
-Rules 0.6.2 has **no unseen result yet**. Its numbers come from stories the rules were tuned on, so they are not a test. Misses are reported as they are, with no tuning after a run. Any tuning after 22 Dec needs a new unseen set written by Kate.
+Rules 0.6.2 has **no unseen result yet**. Its numbers come from stories the rules were tuned on, so they are not a test. Misses are reported as they are, with no tuning after a run. A new unseen result would need a new unseen set written by Kate.
 
 ## What the numbers can and cannot show
 
@@ -56,4 +56,4 @@ Three Opik judges (Hallucination, Answer relevance, Context precision) were set 
 
 ## Not measured
 
-There is no usage KPI yet (do authors change a story after a flag?). No real story authors have tested the app. That is future work.
+There is no usage KPI yet (do authors change a story after a flag?). No real story authors have tested the app, so there is no usage data.
