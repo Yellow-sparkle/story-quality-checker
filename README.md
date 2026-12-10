@@ -173,7 +173,7 @@ Three locks, all in place before anything reaches Jira:
 2. **The author says "post it".** The post action gets the author's reply and refuses anything other than an explicit "post it".
 3. **Rovo's confirm card.** Posting is a write action, so Rovo asks the user to confirm before it runs.
 
-The preview also refuses a draft when no flag on the story is marked "I need input", or when the draft names a rule ID or the tool. Nothing is stored: the confirm code is a hash of the text. @mentions stay plain text for now: the author types the name, and it is not turned into a Jira mention.
+The preview also refuses a draft when no flag on the story is marked "I need input", or when the draft names a rule ID or the tool. Nothing is stored: the confirm code is a hash of the text. @mentions stay plain text: the author types the name, and it is not turned into a Jira mention.
 
 | Path | What it is |
 | --- | --- |
@@ -208,12 +208,12 @@ To score the dev split against Kate’s labels (3 runs per story, per rule):
 node scripts/score-golden-set.js "path/to/golden-set.csv"
 ```
 
-Held-out stories (any split other than `dev`) run only once, on the agreed sealed run date, with `--allow-sealed`. Until then the script refuses them, whatever `--split` says.
+Held-out stories (any split other than `dev`) run only once, with `--allow-sealed`. Without that flag the script refuses them, whatever `--split` says.
 
-## Not in this version yet
+## Known limits
 
 - @mentions in the clarifying comment are plain text, not resolved to Jira users (that needs another scope).
-- AC-UNTESTABLE stays a fixed phrase list for the hackathon (decided 25 Nov), so it is stable across runs and needs no LLM credits.
+- AC-UNTESTABLE is a fixed phrase list (decided 25 Nov), so it is stable across runs and needs no LLM credits.
 
 ## Project documents and licence
 
