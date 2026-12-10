@@ -221,7 +221,7 @@ The planning documents behind the app (persona, research-based scoring, the KPI 
 
 [![KPI scorecard](docs/images/kpi-scorecard.png)](docs/kpi.md) The PRD is a historical record; this README describes what shipped.
 
-Copyright (c) 2026 Kate. All rights reserved. See [LICENSE](LICENSE). Third-party credits are below.
+The code and documents in this repository are licensed under the [MIT License](LICENSE), Copyright (c) 2026 Kate. Third-party material keeps its own terms: the Dalpiaz (2018) story sentences stay under their own CC BY 4.0 licence (credited below), and the persona deck and its AI-generated photo ([docs/persona-deck.pdf](docs/persona-deck.pdf)) are not covered by the MIT licence. Third-party credits are below.
 
 ## Credits and sources
 

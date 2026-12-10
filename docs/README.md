@@ -19,3 +19,7 @@ The PRD planned a second layer: the team's own Definition of Ready on a Confluen
 ## What is not published
 
 The golden set itself, the held-out and sealed story texts, the labels, and raw evaluation output stay outside this repository. Only counts are reported (see the README).
+
+## Licence
+
+These documents are part of the repository and are covered by the [MIT License](../LICENSE), except the persona deck and its AI-generated photo ([persona-deck.pdf](persona-deck.pdf)), which are not. The Dalpiaz (2018) story sentences keep their own CC BY 4.0 licence.
