@@ -2,8 +2,8 @@
 
 **Status**
 
-Rovo check: 45 of 45 test chats matched the expected flags.
-Open: grade the Rovo questions.
+Rovo check: 45 of 45 test chats matched the expected flags (app 3.10.0, rules 0.5.5, 30 Nov). On rules 0.6.2, 15 of 15 prompt-injection chats showed exactly the flags from code (9 Dec).
+Rovo questions: 20 of 20 graded acceptable by Kate (app 7.7.0, rules 0.6.2, 9 Dec, on stories she had seen before).
 
 A Rovo agent for Jira, built on Atlassian Forge, that reviews a user story before refinement and flags what is missing. Each flag quotes the exact sentence and names the rule behind it. At most five flags are shown. The checker never rewrites the story: the author decides what to change.
 
@@ -110,7 +110,7 @@ Rovo's language model does two things only: it presents the flags in the order t
 | Recall (gaps found) | 85% (40 of 47) |
 | Stable flags across 3 runs | 49 of 49 stories |
 | Clean stories with no flags | 15 of 17 |
-| False alarms | SQC-05, SQC-40, SQC-59 |
+| Wrong flags | SQC-05 and SQC-59 (clean stories), SQC-40 (an extra flag on a story with other gaps) |
 
 Per rule (precision / recall):
 
@@ -130,9 +130,11 @@ Per rule (precision / recall):
 - Answer relevance: 0.89
 - Hallucination: flagged 17 of 147 traces
 
+On rules 0.6.2 the extra flag on SQC-40 is gone, so the dev set reads 40 of 42 flags right; the other numbers above are unchanged (see [docs/kpi.md](docs/kpi.md)).
+
 The AI judges changed their verdict on 4 stories between identical runs, so treat them as a smoke signal, not as accuracy.
 
-**Two results, reported separately.** No headline mixes them.
+**Three builds, reported separately.** No number mixes unseen and tuned stories. The scorecard's "All unseen" column adds the two unseen results together (rules 0.5.5 and 0.6.1: 15 of 25 gaps caught, 15 of 18 flags right, 2 of 14 clean stories flagged).
 
 | Build | What it was tested on | Result |
 |---|---|---|
