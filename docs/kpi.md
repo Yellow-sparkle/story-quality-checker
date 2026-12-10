@@ -31,7 +31,7 @@ Text version of the scorecard (for screen readers and plain-text views). Status 
 | Gaps caught (80% of labels) | 🔴 9 of 19 | 🟢 6 of 6 (small set) | 🟡 40 of 47, 16 of 18, 6 of 6 |
 | Clean stories flagged (0) | 🟢 0 of 8 | 🔴 2 of 6 | 🟡 2 of 17, 1 of 10, 0 of 6 |
 | Flags raised that were right (all) | 🟢 9 of 9 | 🔴 6 of 9 | 🟡 40 of 42, 16 of 18, 6 of 7 |
-| Same flags in all 3 runs (every story) | 🟢 23 of 23 | 🟢 12 of 12 | 🟢 49, 24 and 12 of 12 |
+| Same flags in all 3 runs (every story) | 🟢 23 of 23 | 🟢 12 of 12 | 🟢 49 of 49, 24 of 24, 12 of 12 |
 
 
 All labels were written by Kate. The checker never creates labels. Rules are frozen at 0.6.2.
@@ -39,7 +39,7 @@ All labels were written by Kate. The checker never creates labels. Rules are fro
 | Build | Tested on | Result |
 |---|---|---|
 | Rules 0.5.5, unseen | Held-out set of 23 stories, written and labelled by Kate, run once on 7 Dec | 9 of 19 gaps caught, 9 of 9 flags right, 0 of 8 clean stories flagged. **The recall target was missed** |
-| Rules 0.6.1, unseen spot-check | 12 new stories, run once on 9 Dec | 6 of 6 gaps caught, but 6 of 9 flags right and 2 of 6 clean stories flagged. **The guardrail failed** |
+| Rules 0.6.1, unseen spot-check | 12 new stories, written and labelled by Kate (not labelled blind), run once on 9 Dec | 6 of 6 gaps caught, but 6 of 9 flags right and 2 of 6 clean stories flagged. **The guardrail failed** |
 | Rules 0.6.2, shipping | Dev 49, guardrail 24 and the 12 spot-check stories, all seen during tuning | 40 of 47 gaps caught (dev), 16 of 18 (guardrail), 6 of 6 (spot-check); 2 of 17, 1 of 10 and 0 of 6 clean stories flagged |
 
 Rules 0.6.2 has **no unseen result yet**. Its numbers come from stories the rules were tuned on, so they are not a test. Misses are reported as they are, with no tuning after a run. A new unseen result would need a new unseen set written by Kate.
