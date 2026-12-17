@@ -10,6 +10,7 @@ References such as "file 22" or "doc 33" inside these documents point to private
 | [product-requirements.md](product-requirements.md) | The product requirements document, v1.1 | **Historical.** Still describes the Definition of Ready layer, which was removed on 2 Dec 2026 |
 | [rice-scoring.md](rice-scoring.md) | RICE scoring of the rules and why the formula multiplies | Record, scored on rules 0.5.5 (current rules: 0.6.2, see CHANGELOG.md) |
 | [kpi.md](kpi.md) | The KPI decision: what counts as success and what must never break | Current definition, current numbers |
+| [images/](images/) | The KPI scorecard picture (PNG and SVG) used in the README and kpi.md | Picture, current numbers |
 | [eval-metrics-dev49.md](eval-metrics-dev49.md) | Opik online-evaluation metrics on the 49 dev stories | Record. Dev numbers, tuned on, not a test result |
 
 ## Scope change since the PRD
