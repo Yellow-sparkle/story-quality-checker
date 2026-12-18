@@ -12,7 +12,9 @@
     "golden": "node scripts/run-golden-set.js"
   },
   "devDependencies": {
-    "eslint": "^8.56.0"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0"
   },
   "dependencies": {
     "@forge/api": "^8.6.0",
