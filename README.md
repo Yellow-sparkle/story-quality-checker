@@ -108,7 +108,7 @@ Rovo's language model does two things only: it presents the flags in the order t
 
 | Measure | Result |
 |---|---|
-| Precision (flags that were right) | 93% (40 of 43) |
+| Precision (flags that were right, rules 0.5.5) | 93% (40 of 43) |
 | Recall (gaps found) | 85% (40 of 47) |
 | Stable flags across 3 runs | 49 of 49 stories |
 | Clean stories with no flags | 15 of 17 |
