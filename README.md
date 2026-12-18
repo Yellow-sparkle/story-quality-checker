@@ -132,7 +132,7 @@ Per rule (precision / recall):
 - Answer relevance: 0.89
 - Hallucination: flagged 17 of 147 traces
 
-On rules 0.6.2 the extra flag on SQC-40 is gone, so the dev set reads 40 of 42 flags right; the other numbers above are unchanged (see [docs/kpi.md](docs/kpi.md)).
+On rules 0.6.2 the extra flag on SQC-40 is gone, so the dev set reads 40 of 42 flags right (95% precision). Recall and the clean-story numbers above are unchanged (see [docs/kpi.md](docs/kpi.md)).
 
 The AI judges changed their verdict on 4 stories between identical runs, so treat them as a smoke signal, not as accuracy.
 
